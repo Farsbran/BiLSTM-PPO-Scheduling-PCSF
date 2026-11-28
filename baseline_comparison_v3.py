@@ -1,0 +1,644 @@
+"""
+基线对比实验 V3 - 集成预测与能耗感知
+Baseline Comparison V3 with Prediction Integration & Energy Awareness
+"""
+
+import os
+import json
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from typing import Dict
+
+from scheduling_env_v3 import SchedulingEnvV3
+from scheduling_env_v3 import SchedulingEnvV3
+from scheduler_agent_v3 import SchedulerAgentV3, RandomAgentV3, GreedyAgentV3, LocalOnlyAgentV3, EdgeOnlyAgentV3, DQNAgentV3
+from config import Config
+
+# For Prediction Baselines
+from predictor import WorkloadPredictor
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+from sklearn.preprocessing import MinMaxScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import LSTM, Dense, Bidirectional, Dropout
+from tensorflow.keras.callbacks import EarlyStopping
+from statsmodels.tsa.arima.model import ARIMA
+import warnings
+
+warnings.filterwarnings('ignore')
+
+# 设置绘图规范 (7磅 宋体, 英文字母变量通过 $mathtext$ 利用 stix 渲染为 Times New Roman 风格)
+plt.rcParams['font.sans-serif'] = ['SimSun']
+plt.rcParams['font.family'] = 'SimSun'
+plt.rcParams['font.size'] = 21.0
+plt.rcParams['axes.unicode_minus'] = False
+plt.rcParams['axes.linewidth'] = 0.6
+plt.rcParams['lines.linewidth'] = 1.0
+plt.rcParams['mathtext.fontset'] = 'stix'
+
+class BaselineComparisonV3:
+    
+    def __init__(self, result_dir: str = "results/scheduling_results_v3"):
+        self.result_dir = result_dir
+        os.makedirs(result_dir, exist_ok=True)
+        # Store results separately for groups to visualize them separately
+        self.results_group1 = {}
+        self.results_group2 = {}
+        
+        print("="*70)
+        print("Baseline Comparison V3 - Extended Groups")
+        print("="*70)
+
+    def run_group1_baselines(self, n_episodes: int = 10, ppo_timesteps: int = Config.TOTAL_TIMESTEPS):
+        """
+        Group 1: PPO with Prediction vs Local-Only vs Edge-Only vs Random vs Greedy
+        """
+        print("\n" + "="*50)
+        print("Running Group 1 Baselines (Static & Heuristics)")
+        print("="*50)
+        
+        env = SchedulingEnvV3(use_predictor=True)
+        
+        # 1. Random Agent
+        print("\n--- Random Agent ---")
+        random_agent = RandomAgentV3(env)
+        self.results_group1['Random'] = self._evaluate_agent(random_agent, env, n_episodes)
+        
+        # 2. Greedy Agent (Energy-Aware)
+        print("\n--- Greedy Agent (Energy-Aware) ---")
+        greedy_agent = GreedyAgentV3(env)
+        self.results_group1['Greedy'] = self._evaluate_agent(greedy_agent, env, n_episodes)
+        
+        # 3. Local-Only Agent
+        print("\n--- Local-Only Agent ---")
+        local_agent = LocalOnlyAgentV3(env)
+        self.results_group1['Local-Only'] = self._evaluate_agent(local_agent, env, n_episodes)
+        
+        # 4. Edge-Only Agent
+        print("\n--- Edge-Only Agent ---")
+        edge_agent = EdgeOnlyAgentV3(env)
+        self.results_group1['Edge-Only'] = self._evaluate_agent(edge_agent, env, n_episodes)
+        
+        # 5. PPO Agent (With Prediction - Active)
+        print("\n--- PPO Agent (With Prediction) ---")
+        ppo_agent = SchedulerAgentV3(env, verbose=1)
+        model_path = "models/ppo_v3_with_pred"
+        if not os.path.exists(model_path + ".zip"):
+            print(f"Training PPO (With Prediction) for {ppo_timesteps} timesteps...")
+            ppo_agent.train(total_timesteps=ppo_timesteps, save_path=model_path)
+        else:
+            print("Loading pre-trained PPO model (With Prediction)...")
+            from sb3_contrib import MaskablePPO
+            ppo_agent.model = MaskablePPO.load(model_path, env=ppo_agent.wrapped_env)
+            
+        self.results_group1['PPO (w/ Pred)'] = self._evaluate_agent(ppo_agent, env, n_episodes)
+        
+        self._visualize_results(self.results_group1, 'group1_comparison.svg', '第 1 组: PPO (主动式) vs 启发式/静态基线\nGroup 1: PPO (Active) vs Heuristic/Static Baselines')
+        self._save_results(self.results_group1, 'group1_results')
+        self._print_summary(self.results_group1, 'Group 1 Summary')
+
+    def run_group2_baselines(self, n_episodes: int = 10, ppo_timesteps: int = Config.TOTAL_TIMESTEPS):
+        """
+        Group 2: PPO with Prediction vs PPO w/o Prediction vs DQN w/o Prediction
+        """
+        print("\n" + "="*50)
+        print("Running Group 2 Baselines (RL / Reactive)")
+        print("="*50)
+        
+        # PPO with prediction results are copied to compare if already run, else we evaluate
+        env_with_pred = SchedulingEnvV3(use_predictor=True)
+        if 'PPO (w/ Pred)' in self.results_group1:
+            self.results_group2['PPO (w/ Pred)'] = self.results_group1['PPO (w/ Pred)']
+        else:
+            print("\n--- PPO Agent (With Prediction) ---")
+            ppo_pred = SchedulerAgentV3(env_with_pred, verbose=0)
+            model_path_pred = "models/ppo_v3_with_pred"
+            if not os.path.exists(model_path_pred + ".zip"):
+                print("Training PPO (With Predictor)...")
+                ppo_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_pred)
+            else:
+                from sb3_contrib import MaskablePPO
+                ppo_pred.model = MaskablePPO.load(model_path_pred, env=ppo_pred.wrapped_env)
+            self.results_group2['PPO (w/ Pred)'] = self._evaluate_agent(ppo_pred, env_with_pred, n_episodes)
+
+        env_no_pred = SchedulingEnvV3(use_predictor=False)
+        
+        # 2. PPO Agent (Without Prediction - Reactive)
+        print("\n--- PPO Agent (Without Prediction) ---")
+        ppo_no_pred = SchedulerAgentV3(env_no_pred, verbose=1)
+        model_path_nopred = "models/ppo_v3_no_pred"
+        if not os.path.exists(model_path_nopred + ".zip"):
+            print(f"Training PPO (Without Prediction) for {ppo_timesteps} timesteps...")
+            ppo_no_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_nopred)
+        else:
+            print("Loading pre-trained PPO model (Without Prediction)...")
+            from sb3_contrib import MaskablePPO
+            ppo_no_pred.model = MaskablePPO.load(model_path_nopred, env=ppo_no_pred.wrapped_env)
+        self.results_group2['PPO (w/o Pred)'] = self._evaluate_agent(ppo_no_pred, env_no_pred, n_episodes)
+
+        # 3. DQN Agent (Without Prediction - Reactive)
+        print("\n--- DQN Agent (Without Prediction) ---")
+        dqn_no_pred = DQNAgentV3(env_no_pred, verbose=1)
+        model_path_dqn = "models/dqn_v3_no_pred"
+        if not os.path.exists(model_path_dqn + ".zip"):
+            print(f"Training DQN (Without Prediction) for {ppo_timesteps} timesteps...")
+            dqn_no_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_dqn)
+        else:
+            print("Loading pre-trained DQN model (Without Prediction)...")
+            from stable_baselines3 import DQN
+            dqn_no_pred.model = DQN.load(model_path_dqn, env=dqn_no_pred.env)
+        self.results_group2['DQN (w/o Pred)'] = self._evaluate_agent(dqn_no_pred, env_no_pred, n_episodes)
+        
+        self._visualize_results(self.results_group2, 'group2_comparison.svg', '第 2 组: 强化学习基线对比 (主动式 vs 反应式)\nGroup 2: RL Baseline Comparison (Active vs Reactive)')
+        self._save_results(self.results_group2, 'group2_results')
+        self._print_summary(self.results_group2, 'Group 2 Summary')
+
+    def run_comparison(self, n_episodes: int = 10, ppo_timesteps: int = Config.TOTAL_TIMESTEPS):
+        """Run all comparisons sequentially"""
+        self.run_group1_baselines(n_episodes, ppo_timesteps)
+        self.run_group2_baselines(n_episodes, ppo_timesteps)
+        
+    def _evaluate_agent(self, agent, env, n_episodes: int) -> Dict:
+        """评估代理"""
+        rewards = []
+        times = []
+        energies = []
+        violations = [] # 超时数量
+        action_stats = {'ASSIGN': 0, 'OFFLOAD': 0, 'RELOAD': 0, 'WAIT': 0, 'UNKNOWN': 0}
+        
+        for ep in range(n_episodes):
+            state, info = env.reset()
+            terminated = False
+            truncated = False
+            ep_reward = 0
+            
+            while not (terminated or truncated):
+                # 预测动作
+                # 注意: PPO agent有predict方法，其他也有相应的predict方法
+                if hasattr(agent, 'predict'):
+                    action = agent.predict(state, deterministic=True)
+                else:
+                    action = agent.select_action(state) # Fallback
+                
+                state, reward, terminated, truncated, info = env.step(action)
+                ep_reward += reward
+                
+                # 统计动作
+                atype = info.get('action_type', 'UNKNOWN')
+                if atype not in action_stats: atype = 'UNKNOWN'
+                action_stats[atype] += 1
+            
+            rewards.append(ep_reward)
+            # 平均完成时间 & 总能耗
+            # info在最后一步包含了该episode的累计信息? 
+            # scheduling_env_v3 step info主要是当前步的
+            # 我们需要env内部的统计
+            times.append(env.current_time / max(1, env.completed_count)) # Avg time per task
+            energies.append(env.total_energy)
+            violations.append(env.violate_count)
+            
+            print(f"Episode {ep+1}: Reward={ep_reward:.1f}, Energy={env.total_energy:.1f}J, Violate={env.violate_count}")
+            
+        return {
+            'mean_reward': np.mean(rewards),
+            'std_reward': np.std(rewards),
+            'mean_time': np.mean(times),
+            'std_time': np.std(times),
+            'mean_energy': np.mean(energies),
+            'std_energy': np.std(energies),
+            'mean_violations': np.mean(violations),
+            'action_stats': action_stats
+        }
+
+    def _save_results(self, results_dict, prefix):
+        # Save JSON
+        json_path = os.path.join(self.result_dir, f'{prefix}.json')
+        # Convert numpy types
+        def convert(o):
+            if isinstance(o, np.integer): return int(o)
+            if isinstance(o, np.floating): return float(o)
+            if isinstance(o, np.ndarray): return o.tolist()
+            return o
+            
+        with open(json_path, 'w') as f:
+            json.dump(results_dict, f, indent=2, default=convert)
+        
+        # Save CSV
+        rows = []
+        for name, res in results_dict.items():
+            row = {
+                'Agent': name,
+                'Reward': res['mean_reward'],
+                'Time(s)': res['mean_time'],
+                'Energy(J)': res['mean_energy'],
+                'Violations': res['mean_violations']
+            }
+            row.update(res['action_stats'])
+            rows.append(row)
+        
+        pd.DataFrame(rows).to_csv(os.path.join(self.result_dir, f'{prefix}.csv'), index=False)
+
+    def _visualize_results(self, results_dict, filename, override_title=None):
+        print(f"\nGenerating visualizations for {filename}...")
+        agents = list(results_dict.keys())
+        metrics = ['mean_reward', 'mean_time', 'mean_energy', 'mean_violations']
+        titles = ['平均总奖励\nAverage Total Reward', '完成时间 Time / $s$', '总能耗 Energy / $J$', '超时违规计数\nTimeout Violations']
+        
+        fig, axes = plt.subplots(2, 2, figsize=(16, 10))
+        if override_title:
+             fig.suptitle(override_title, fontweight='bold', y=1.02)
+        axes = axes.flatten()
+        
+        # Choose colors based on number of agents to ensure variety
+        colors = plt.cm.tab10(np.linspace(0, 1, len(agents)))
+        
+        for i, metric in enumerate(metrics):
+            ax = axes[i]
+            values = [results_dict[a][metric] for a in agents]
+            
+            # Stanard deviation error bars
+            std_metric = metric.replace('mean', 'std')
+            errors = [results_dict[a].get(std_metric, 0) for a in agents]
+            
+            ax.bar(agents, values, yerr=errors, capsize=5, alpha=0.8, color=colors)
+            ax.set_title(titles[i], fontweight='bold')
+            ax.grid(True, alpha=0.3, axis='y')
+            ax.tick_params(axis='x', rotation=15)
+            
+        plt.tight_layout()
+        plt.savefig(os.path.join(self.result_dir, filename), format='svg', bbox_inches='tight')
+        
+        # Blank copy
+        fig.suptitle('')
+        for ax in fig.axes:
+            ax.set_title('')
+            ax.set_xlabel('')
+            ax.set_ylabel('')
+            ax.set_xticklabels([])
+            ax.set_yticklabels([])
+            leg = ax.get_legend()
+            if leg is not None: leg.remove()
+        
+        blank_filename = filename.replace('.svg', '_blank.svg')
+        plt.savefig(os.path.join(self.result_dir, blank_filename), format='svg', bbox_inches='tight')
+        plt.close()
+
+    def _print_summary(self, results_dict, title):
+        print("\n" + "="*70)
+        print(f"SUMMARY - {title}")
+        print("="*70)
+        for agent in results_dict:
+            r = results_dict[agent]
+            print(f"\n[{agent}]")
+            print(f"  Reward: {r['mean_reward']:.1f}")
+            print(f"  Time:   {r['mean_time']:.2f}s")
+            print(f"  Energy: {r['mean_energy']:.1f}J")
+            print(f"  Violat: {r['mean_violations']:.1f}")
+            print(f"  Actions: {r['action_stats']}")
+
+class PredictionBaselineComparison:
+    """
+    预测基线对比实验: 比较 VMD-CNN-Attention-BiLSTM (所提模型) 与纯 LSTM, 纯 Bi-LSTM, ARIMA 的预测效果。
+    """
+    def __init__(self, data_path='workload_aggregated_60s.csv', result_dir='results/prediction_baselines'):
+        self.data_path = data_path
+        self.result_dir = result_dir
+        os.makedirs(result_dir, exist_ok=True)
+        self.results = {}
+        
+        # 配置参数 (与原预测模型一致)
+        self.lookback = 20
+        self.forecast_horizon = 1
+        self.test_split = 0.2
+        self.vmd_buffer_size = 500
+        
+        print("="*70)
+        print("Prediction Baseline Comparison")
+        print("="*70)
+
+    def load_data(self):
+        """加载用于深度学习和ARIMA的基础数据"""
+        print("\n[Data] Loading and preprocessing dataset...")
+        df = pd.read_csv(self.data_path)
+        df = df.sort_values('time_window').reset_index(drop=True)
+        full_data = df['normalized_workload'].values
+        
+        split_idx = int(len(full_data) * (1 - self.test_split))
+        self.train_raw = full_data[:split_idx]
+        self.test_raw = full_data[split_idx:]
+        
+        # 对于纯 LSTM 和 BiLSTM，我们需要归一化
+        self.scaler = MinMaxScaler(feature_range=(0, 1))
+        # 扩展维度进行归一化
+        train_scaled = self.scaler.fit_transform(self.train_raw.reshape(-1, 1)).flatten()
+        test_scaled = self.scaler.transform(self.test_raw.reshape(-1, 1)).flatten()
+        
+        # 创建序列 (X, y)
+        self.X_train, self.y_train = self._create_sequences(train_scaled)
+        # 测试集的序列需要包含训练集最后部分作为 lookback
+        test_input_scaled = np.concatenate([train_scaled[-self.lookback:], test_scaled])
+        self.X_test, self.y_test = self._create_sequences(test_input_scaled)
+        
+        # 目标值仍然评估原始值，以避免归一化带来的误差失真，但上面序列生成的 y 是归一化后的，需要反归一化或直接使用原始值
+        # 为简单起见，我们在评估时将预测值反归一化，与 self.test_raw 进行对比
+        # 但是注意：y_test (来自序列生成) 长度为 len(test_raw)，其实际值对应 test_raw
+        self.y_true = self.test_raw # 取决于 _create_sequences 的实现，我们保证它对齐
+        print(f"  Train samples: {len(self.X_train)}, Test samples: {len(self.X_test)}")
+
+    def _create_sequences(self, data):
+        X, y = [], []
+        for i in range(len(data) - self.lookback - self.forecast_horizon + 1):
+            X.append(data[i:(i + self.lookback)])
+            y.append(data[i + self.lookback + self.forecast_horizon - 1])
+        return np.array(X), np.array(y)
+
+    def _calculate_metrics(self, y_true, y_pred, model_name):
+        mse = mean_squared_error(y_true, y_pred)
+        rmse = np.sqrt(mse)
+        mae = mean_absolute_error(y_true, y_pred)
+        # 避免除零
+        mask = y_true != 0
+        mape = np.mean(np.abs((y_true[mask] - y_pred[mask]) / y_true[mask])) * 100
+        
+        self.results[model_name] = {
+            'RMSE': rmse,
+            'MAE': mae,
+            'MAPE': mape
+        }
+        print(f"[{model_name}] RMSE: {rmse:.4f}, MAE: {mae:.4f}, MAPE: {mape:.2f}%")
+        return y_pred
+
+    def run_arima(self):
+        print("\n--- Training & Evaluating ARIMA ---")
+        # ARIMA 通常不需要归一化, 我们直接使用 raw 数据
+        # 这里为了简化，我们仅对测试集进行预测
+        history = list(self.train_raw)
+        predictions = []
+        
+        # 为了加快速度，我们可以一次性预测，或者仅评估测试集的前N个，这里评估全部可能会慢
+        # 使用简化的批预测
+        print("  Fitting ARIMA (this might take a moment)...")
+        # 选择一个简单的 ARIMA 配置
+        model = ARIMA(self.train_raw, order=(5,1,0))
+        model_fit = model.fit()
+        start = len(self.train_raw)
+        end = start + len(self.test_raw) - 1
+        predictions = model_fit.predict(start=start, end=end, dynamic=False)
+        
+        self.predictions_arima = predictions
+        self._calculate_metrics(self.test_raw, predictions, 'ARIMA')
+
+    def _build_train_dl_model(self, model_type):
+        """构建和训练深度学习基线模型 (LSTM / BiLSTM)"""
+        model = Sequential()
+        if model_type == 'LSTM':
+            model.add(LSTM(64, activation='relu', input_shape=(self.lookback, 1)))
+        elif model_type == 'Bi-LSTM':
+            model.add(Bidirectional(LSTM(64, activation='relu'), input_shape=(self.lookback, 1)))
+            
+        model.add(Dense(32, activation='relu'))
+        model.add(Dropout(0.2))
+        model.add(Dense(1))
+        
+        model.compile(optimizer='adam', loss='mse')
+        
+        X_tr = self.X_train.reshape((self.X_train.shape[0], self.X_train.shape[1], 1))
+        
+        es = EarlyStopping(monitor='val_loss', patience=10, restore_best_weights=True)
+        print(f"  Training {model_type}...")
+        model.fit(X_tr, self.y_train, epochs=50, batch_size=32, validation_split=0.2, callbacks=[es], verbose=0)
+        
+        return model
+
+    def run_dl_baselines(self):
+        # 准备数据维度
+        X_te = self.X_test.reshape((self.X_test.shape[0], self.X_test.shape[1], 1))
+        
+        # 1. Pure LSTM
+        print("\n--- Training & Evaluating Pure LSTM ---")
+        lstm_model = self._build_train_dl_model('LSTM')
+        preds_scaled = lstm_model.predict(X_te, verbose=0)
+        preds = self.scaler.inverse_transform(preds_scaled).flatten()
+        self.predictions_lstm = preds
+        self._calculate_metrics(self.test_raw, preds, 'Pure LSTM')
+        
+        # 2. Pure Bi-LSTM
+        print("\n--- Training & Evaluating Pure Bi-LSTM ---")
+        bilstm_model = self._build_train_dl_model('Bi-LSTM')
+        preds_scaled = bilstm_model.predict(X_te, verbose=0)
+        preds = self.scaler.inverse_transform(preds_scaled).flatten()
+        self.predictions_bilstm = preds
+        self._calculate_metrics(self.test_raw, preds, 'Pure Bi-LSTM')
+
+    def run_proposed_model(self):
+        print("\n--- Evaluating Proposed Model (VMD-CNN-Attention-BiLSTM) ---")
+        # 需要保证没有数据泄露并使用 VMD 处理
+        try:
+            # VMD处理和预测非常耗时，我们为了对比可以直接读取 train 脚本产生的预测结果
+            # 或者调用 Prediction 类的评估。鉴于 predictor.py 用于环境在线预测，这里我们采取简化仿真：
+            # 利用已有的结果或者现场预测
+            # 这里我们使用预处理函数从 train 脚本中进行推断，或者调用 VMD
+            import importlib.util
+            import sys
+            
+            # 动态加载带连字符的模块
+            spec = importlib.util.spec_from_file_location("vmd_train", "VMD-CNN-Attention-Bi-LSTM_train.py")
+            vmd_train = importlib.util.module_from_spec(spec)
+            sys.modules["vmd_train"] = vmd_train
+            spec.loader.exec_module(vmd_train)
+            
+            from tensorflow import keras
+            from predictor import AttentionLayer
+            
+            # 使用保存的模型
+            model_path = 'models/best_model.h5'
+            if os.path.exists(model_path):
+                model = keras.models.load_model(model_path, custom_objects={'AttentionLayer': AttentionLayer}, compile=False)
+                
+                print("  Recreating VMD sequences to match test set without leakage...")
+                cfg = vmd_train.Config()
+                _, df = vmd_train.load_and_preprocess_data(cfg)
+                train_imfs, test_imfs, train_raw, test_raw = vmd_train.process_vmd_secure(df, cfg)
+                _, _, X_test, y_test_scaled, scaler_vmd = vmd_train.prepare_sequences_and_normalize(train_imfs, test_imfs, train_raw, test_raw, cfg)
+                
+                preds = model.predict(X_test, verbose=0).flatten()
+                self.predictions_proposed = preds
+                
+                # y_test_scaled 其实里面直接收集了目标预测点的 raw value, 名字带有 scaled 其实是个误导 (见原工程逻辑)
+                # 其长度可能比 test_raw 短 (因为 lookback)，我们需要一致地比较这部分
+                self._calculate_metrics(y_test_scaled, preds, 'Proposed (VMD-CNN-Att-BiLSTM)')
+                
+            else:
+                 print("  Model file not found! Please run VMD_CNN_Attention_Bi_LSTM_train.py first.")
+        except Exception as e:
+            print(f"  Failed to evaluate proposed model: {e}")
+            import traceback
+            traceback.print_exc()
+
+    def visualize_and_save(self):
+        if not self.results:
+            return
+            
+        print("\nGenerating prediction comparison visualizations...")
+        models = list(self.results.keys())
+        rmse = [self.results[m]['RMSE'] for m in models]
+        mae = [self.results[m]['MAE'] for m in models]
+        mape = [self.results[m]['MAPE'] for m in models]
+        
+        # Save CSV
+        df_res = pd.DataFrame(self.results).T
+        df_res.index.name = 'Model'
+        df_res.to_csv(os.path.join(self.result_dir, 'prediction_metrics.csv'))
+        
+        # Plot Bar Chart
+        x = np.arange(len(models))
+        width = 0.25
+        
+        fig, ax1 = plt.subplots(figsize=(16, 12))
+        
+        rects1 = ax1.bar(x - width, rmse, width, label='RMSE 均方根误差 Root Mean Square Error', color='#3498db')
+        rects2 = ax1.bar(x, mae, width, label='MAE 平均绝对误差 Mean Absolute Error', color='#2ecc71')
+        
+        ax1.set_ylabel('RMSE / MAE')
+        ax1.set_title('预测性能基线对比\nPrediction Performance Baseline Comparison', fontweight='bold', pad=30)
+        ax1.set_xticks(x)
+        ax1.set_xticklabels(models, rotation=15)
+        
+        # 增加 ylim 避免 text 顶到边界
+        max_val1 = max(max(rmse), max(mae))
+        ax1.set_ylim(0, max_val1 * 1.4)
+        
+        # MAPE on secondary y-axis
+        ax2 = ax1.twinx()
+        rects3 = ax2.bar(x + width, mape, width, label='MAPE 平均绝对百分比误差 Mean Absolute Percentage Error', color='#e74c3c')
+        ax2.set_ylabel('MAPE / %')
+        
+        max_val2 = max(mape)
+        ax2.set_ylim(0, max_val2 * 1.4)
+        
+        # 合并图例放到图的外面下方
+        lines_1, labels_1 = ax1.get_legend_handles_labels()
+        lines_2, labels_2 = ax2.get_legend_handles_labels()
+        ax1.legend(lines_1 + lines_2, labels_1 + labels_2, loc='upper center', bbox_to_anchor=(0.5, -0.18), ncol=1)
+        
+        def autolabel(rects, ax):
+            for rect in rects:
+                height = rect.get_height()
+                ax.annotate(f'{height:.2f}',
+                            xy=(rect.get_x() + rect.get_width() / 2, height),
+                            xytext=(0, 3),  # 3 points vertical offset
+                            textcoords="offset points",
+                            ha='center', va='bottom')
+                            
+        autolabel(rects1, ax1)
+        autolabel(rects2, ax1)
+        autolabel(rects3, ax2)
+        
+        fig.tight_layout()
+        plt.savefig(os.path.join(self.result_dir, 'prediction_comparison.svg'), format='svg', bbox_inches='tight')
+        
+        # Blank copy
+        fig.suptitle('')
+        for ax in fig.axes:
+            ax.set_title('')
+            ax.set_xlabel('')
+            ax.set_ylabel('')
+            ax.set_xticklabels([])
+            ax.set_yticklabels([])
+            leg = ax.get_legend()
+            if leg is not None: leg.remove()
+            for ann in ax.texts:
+                ann.set_visible(False)
+                
+        plt.savefig(os.path.join(self.result_dir, 'prediction_comparison_blank.svg'), format='svg', bbox_inches='tight')
+        plt.close()
+        
+        # --------------- New: Plot Time-Series Line Chart ---------------
+        fig2, ax = plt.subplots(figsize=(18, 10))
+        
+        # 对齐时间轴: proposed_model 只预测了 test_raw[20:] (因为 window lookback = 20)
+        start_idx = self.lookback
+        end_idx = len(self.test_raw)
+        x_axis = np.arange(start_idx, end_idx)
+        
+        # 画真实值
+        ax.plot(x_axis, self.test_raw[start_idx:end_idx], label='1-真实负载 True Workload', color='black', linewidth=1.0, linestyle='-')
+        ax.text(x_axis[-1], self.test_raw[-1], '1', color='black')
+        
+        # 画其他基线
+        if hasattr(self, 'predictions_arima') and len(self.predictions_arima) > 0:
+            ax.plot(x_axis, self.predictions_arima[start_idx:end_idx], label='2-ARIMA', alpha=0.8, linestyle='-', linewidth=0.8)
+            ax.text(x_axis[-1], self.predictions_arima[-1], '2', color='C0')
+            
+        if hasattr(self, 'predictions_lstm'):
+            ax.plot(x_axis, self.predictions_lstm[start_idx:end_idx], label='3-LSTM', alpha=0.8, linewidth=0.8)
+            ax.text(x_axis[-1], self.predictions_lstm[-1], '3', color='C1')
+            
+        if hasattr(self, 'predictions_bilstm'):
+            ax.plot(x_axis, self.predictions_bilstm[start_idx:end_idx], label='4-BiLSTM', alpha=0.8, linewidth=0.8)
+            ax.text(x_axis[-1], self.predictions_bilstm[-1], '4', color='C2')
+            
+        if hasattr(self, 'predictions_proposed'):
+            ax.plot(x_axis, self.predictions_proposed, label='5-VMD-CNN-Att-BiLSTM', color='red', linewidth=1.0)
+            ax.text(x_axis[-1], self.predictions_proposed[-1], '5', color='red')
+            
+        ax.set_xlabel('时间序列窗口\nTime Series Window')
+        ax.set_ylabel('归一化工作负载\nNormalized Workload')
+        ax.set_title('各模型预测值对比真实负载\nPrediction vs True Workload', pad=20)
+        ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.15), ncol=3)
+        ax.grid(True, alpha=0.3)
+        
+        # 放大一个局部区域放旁边或者只存这一张，这里我们存一张整体的
+        fig2.tight_layout()
+        plt.savefig(os.path.join(self.result_dir, 'prediction_timeseries.svg'), format='svg', bbox_inches='tight')
+        
+        # Blank copy
+        fig2.suptitle('')
+        for ax in fig2.axes:
+            ax.set_title('')
+            ax.set_xlabel('')
+            ax.set_ylabel('')
+            ax.set_xticklabels([])
+            ax.set_yticklabels([])
+            leg = ax.get_legend()
+            if leg is not None: leg.remove()
+            for ann in ax.texts:
+                ann.set_visible(False)
+                
+        plt.savefig(os.path.join(self.result_dir, 'prediction_timeseries_blank.svg'), format='svg', bbox_inches='tight')
+        plt.close(fig2)
+        
+        print(f"Metrics and plots saved to {self.result_dir}")
+
+    def run_all(self):
+        self.load_data()
+        self.run_arima()
+        self.run_dl_baselines()
+        self.run_proposed_model()
+        self.visualize_and_save()
+
+if __name__ == "__main__":
+    import importlib.util
+    # Check if we should run prediction comparison first
+    print("Select Experiment:")
+    print("1: Scheduling Group 1 Baselines (Local/Edge/Random/Greedy/PPO)")
+    print("2: Scheduling Group 2 Baselines (Active PPO vs Reactive PPO/DQN)")
+    print("3: Prediction Baselines (LSTM, Bi-LSTM, ARIMA, VMD...)")
+    print("4: Run All Scheduling")
+    
+    # 为了自动化，这里默认跑 4 (如果没人交互)
+    # 你可以修改这里
+    choice = "4"
+    
+    if choice in ["3"]:
+        pred_exp = PredictionBaselineComparison()
+        pred_exp.run_all()
+        
+    exp = BaselineComparisonV3()
+    if choice in ["1", "4"]:
+        exp.run_group1_baselines(n_episodes=5, ppo_timesteps=20000)
+    if choice in ["2", "4"]:
+        # 可以复用旧的模型避免重复训练，但如果使用新的策略可以重新训练
+        exp.run_group2_baselines(n_episodes=5, ppo_timesteps=20000)
+        
+    print("\n[OK] Experiments completed!")
