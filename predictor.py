@@ -179,6 +179,9 @@ class WorkloadPredictor:
         )
         return u
     
+    def _required_history(self) -> int:
+        return self.lookback + (self.vmd_buffer_size if self.use_vmd else 0)
+
     def update_history(self, new_workload: float, trim: bool = True):
         """
         更新历史缓冲区
@@ -190,8 +193,8 @@ class WorkloadPredictor:
         self.history_buffer.append(new_workload)
         
         # 维持缓冲区大小（仅在trim=True时）
-        if trim and len(self.history_buffer) > self.vmd_buffer_size:
-            self.history_buffer.pop(0)
+        if trim:
+            del self.history_buffer[:-self._required_history()]
     
     def predict_next_workload(self, current_workload: Optional[float] = None) -> float:
         """
@@ -208,7 +211,7 @@ class WorkloadPredictor:
             self.update_history(current_workload)
         
         # 检查历史数据是否足够
-        min_required = self.vmd_buffer_size + self.lookback
+        min_required = self._required_history()
         if len(self.history_buffer) < min_required:
             raise ValueError(
                 f"Insufficient history data. Required: {min_required}, "
@@ -251,10 +254,11 @@ class WorkloadPredictor:
         Returns:
             status: 缓冲区状态字典
         """
+        min_required = self._required_history()
         return {
             'buffer_size': len(self.history_buffer),
-            'required_for_prediction': self.vmd_buffer_size + self.lookback,
-            'ready_for_prediction': len(self.history_buffer) >= (self.vmd_buffer_size + self.lookback)
+            'required_for_prediction': min_required,
+            'ready_for_prediction': len(self.history_buffer) >= min_required
         }
 
 
