@@ -3,7 +3,7 @@
 使用 Maskable PPO 训练集成环境
 """
 
-import os
+from pathlib import Path
 import numpy as np
 import torch
 from typing import Dict, Optional
@@ -54,7 +54,7 @@ class SchedulerAgentV3:
         self.model.learn(total_timesteps=total_timesteps, progress_bar=True)
         
         if save_path:
-            os.makedirs(os.path.dirname(save_path), exist_ok=True)
+            Path(save_path).parent.mkdir(parents=True, exist_ok=True)
             self.model.save(save_path)
             print(f"Model saved to {save_path}")
             
@@ -215,7 +215,7 @@ class DQNAgentV3:
         self.model.learn(total_timesteps=total_timesteps, progress_bar=True)
         
         if save_path:
-            os.makedirs(os.path.dirname(save_path), exist_ok=True)
+            Path(save_path).parent.mkdir(parents=True, exist_ok=True)
             self.model.save(save_path)
             print(f"Model saved to {save_path}")
 
