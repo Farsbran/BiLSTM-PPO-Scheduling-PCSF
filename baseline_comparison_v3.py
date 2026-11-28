@@ -3,6 +3,7 @@
 Baseline Comparison V3 with Prediction Integration & Energy Awareness
 """
 
+import argparse
 import os
 import json
 import numpy as np
@@ -617,28 +618,27 @@ class PredictionBaselineComparison:
         self.run_proposed_model()
         self.visualize_and_save()
 
-if __name__ == "__main__":
-    import importlib.util
-    # Check if we should run prediction comparison first
-    print("Select Experiment:")
-    print("1: Scheduling Group 1 Baselines (Local/Edge/Random/Greedy/PPO)")
-    print("2: Scheduling Group 2 Baselines (Active PPO vs Reactive PPO/DQN)")
-    print("3: Prediction Baselines (LSTM, Bi-LSTM, ARIMA, VMD...)")
-    print("4: Run All Scheduling")
-    
-    # 为了自动化，这里默认跑 4 (如果没人交互)
-    # 你可以修改这里
-    choice = "4"
-    
-    if choice in ["3"]:
-        pred_exp = PredictionBaselineComparison()
-        pred_exp.run_all()
-        
-    exp = BaselineComparisonV3()
-    if choice in ["1", "4"]:
-        exp.run_group1_baselines(n_episodes=5, ppo_timesteps=20000)
-    if choice in ["2", "4"]:
-        # 可以复用旧的模型避免重复训练，但如果使用新的策略可以重新训练
-        exp.run_group2_baselines(n_episodes=5, ppo_timesteps=20000)
-        
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Run a V3 baseline comparison.")
+    parser.add_argument(
+        "--experiment",
+        choices=("scheduling", "group1", "group2", "prediction"),
+        default="scheduling",
+        help="Comparison to run (default: both scheduling groups).",
+    )
+    experiment = parser.parse_args(argv).experiment
+
+    if experiment == "prediction":
+        PredictionBaselineComparison().run_all()
+    else:
+        comparison = BaselineComparisonV3()
+        if experiment in ("scheduling", "group1"):
+            comparison.run_group1_baselines(n_episodes=5, ppo_timesteps=20000)
+        if experiment in ("scheduling", "group2"):
+            comparison.run_group2_baselines(n_episodes=5, ppo_timesteps=20000)
+
     print("\n[OK] Experiments completed!")
+
+
+if __name__ == "__main__":
+    main()
