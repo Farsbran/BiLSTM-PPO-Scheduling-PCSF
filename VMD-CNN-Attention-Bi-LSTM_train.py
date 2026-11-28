@@ -462,7 +462,7 @@ def evaluate_model(model, X_test, y_test, config):
     print(f"MSE  (均方误差):        {mse:.6f}")
     print(f"RMSE (均方根误差):      {rmse:.6f}")
     print(f"MAE  (平均绝对误差):    {mae:.6f}")
-    print(f"R²   (决定系数):        {r2:.6f}")
+    print(f"R^2   (决定系数):        {r2:.6f}")
     print(f"MAPE (平均绝对百分比误差): {mape:.2f}%")
     print("="*50)
     
