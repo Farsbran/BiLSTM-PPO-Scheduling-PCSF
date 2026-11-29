@@ -560,32 +560,22 @@ class PredictionBaselineComparison:
         # --------------- New: Plot Time-Series Line Chart ---------------
         fig2, ax = plt.subplots(figsize=(18, 10))
         
-        # 对齐时间轴: proposed_model 只预测了 test_raw[20:] (因为 window lookback = 20)
-        start_idx = self.lookback
-        end_idx = len(self.test_raw)
-        x_axis = np.arange(start_idx, end_idx)
-        
-        # 画真实值
-        ax.plot(x_axis, self.test_raw[start_idx:end_idx], label='1-真实负载 True Workload', color='black', linewidth=1.0, linestyle='-')
-        ax.text(x_axis[-1], self.test_raw[-1], '1', color='black')
-        
-        # 画其他基线
-        if hasattr(self, 'predictions_arima') and len(self.predictions_arima) > 0:
-            ax.plot(x_axis, self.predictions_arima[start_idx:end_idx], label='2-ARIMA', alpha=0.8, linestyle='-', linewidth=0.8)
-            ax.text(x_axis[-1], self.predictions_arima[-1], '2', color='C0')
-            
-        if hasattr(self, 'predictions_lstm'):
-            ax.plot(x_axis, self.predictions_lstm[start_idx:end_idx], label='3-LSTM', alpha=0.8, linewidth=0.8)
-            ax.text(x_axis[-1], self.predictions_lstm[-1], '3', color='C1')
-            
-        if hasattr(self, 'predictions_bilstm'):
-            ax.plot(x_axis, self.predictions_bilstm[start_idx:end_idx], label='4-BiLSTM', alpha=0.8, linewidth=0.8)
-            ax.text(x_axis[-1], self.predictions_bilstm[-1], '4', color='C2')
-            
-        if hasattr(self, 'predictions_proposed'):
-            ax.plot(x_axis, self.predictions_proposed, label='5-VMD-CNN-Att-BiLSTM', color='red', linewidth=1.0)
-            ax.text(x_axis[-1], self.predictions_proposed[-1], '5', color='red')
-            
+        # Forecasts can cover different suffixes of the held-out test data.
+        series = [
+            (self.test_raw, '1-真实负载 True Workload', 'black'),
+            (getattr(self, 'predictions_arima', []), '2-ARIMA', 'C0'),
+            (getattr(self, 'predictions_lstm', []), '3-LSTM', 'C1'),
+            (getattr(self, 'predictions_bilstm', []), '4-BiLSTM', 'C2'),
+            (getattr(self, 'predictions_proposed', []), '5-VMD-CNN-Att-BiLSTM', 'red'),
+        ]
+        test_size = len(self.test_raw)
+        for values, label, color in series:
+            if not len(values):
+                continue
+            x_axis = np.arange(test_size - len(values), test_size)
+            ax.plot(x_axis, values, label=label, color=color, linewidth=1.0)
+            ax.text(x_axis[-1], values[-1], label[0], color=color)
+
         ax.set_xlabel('时间序列窗口\nTime Series Window')
         ax.set_ylabel('归一化工作负载\nNormalized Workload')
         ax.set_title('各模型预测值对比真实负载\nPrediction vs True Workload', pad=20)
