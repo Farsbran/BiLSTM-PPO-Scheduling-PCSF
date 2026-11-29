@@ -237,7 +237,7 @@ class SchedulingEnvV3(gym.Env):
         # === 3. 生成新任务 ===
         if not self.pending_task and len(self.active_tasks) < self.max_active_tasks:
             # 模拟随机任务到达
-            if np.random.random() < 0.6: 
+            if self.np_random.random() < 0.6: 
                 self.pending_task = self._generate_task()
                 # 更新预测器历史
                 if self.use_predictor:
@@ -356,9 +356,9 @@ class SchedulingEnvV3(gym.Env):
     def _generate_task(self) -> Task:
         # 生成符合数据集分布的任务
         # Workload: 2e5 - 3e5, Data: 5-50
-        workload = np.random.uniform(50000, 300000) 
-        data_size = np.random.uniform(5.0, 50.0)
-        urgency = np.random.random()
+        workload = self.np_random.uniform(50000, 300000) 
+        data_size = self.np_random.uniform(5.0, 50.0)
+        urgency = self.np_random.random()
         return Task(self.current_step, workload, data_size, urgency)
 
     def _get_node_load(self, node_id: int) -> float:
