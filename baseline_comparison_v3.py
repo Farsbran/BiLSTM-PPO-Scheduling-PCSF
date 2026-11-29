@@ -458,6 +458,7 @@ class PredictionBaselineComparison:
                 
                 print("  Recreating VMD sequences to match test set without leakage...")
                 cfg = vmd_train.Config()
+                cfg.data_path = self.data_path
                 _, df = vmd_train.load_and_preprocess_data(cfg)
                 train_imfs, test_imfs, train_raw, test_raw = vmd_train.process_vmd_secure(df, cfg)
                 _, _, X_test, y_test_scaled, scaler_vmd = vmd_train.prepare_sequences_and_normalize(train_imfs, test_imfs, train_raw, test_raw, cfg)
