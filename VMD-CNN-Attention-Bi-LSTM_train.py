@@ -457,7 +457,9 @@ def evaluate_model(model, X_test, y_test, config):
     
     # 计算MAPE (避免除零)
     mask = y_test != 0
-    mape = np.mean(np.abs((y_test[mask] - y_pred[mask]) / y_test[mask])) * 100
+    mape = float("nan")
+    if mask.any():
+        mape = np.mean(np.abs((y_test[mask] - y_pred[mask]) / y_test[mask])) * 100
     
     print("\n" + "="*50)
     print("模型评估结果:")

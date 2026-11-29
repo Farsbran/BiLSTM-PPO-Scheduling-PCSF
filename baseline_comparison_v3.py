@@ -359,7 +359,9 @@ class PredictionBaselineComparison:
         mae = mean_absolute_error(y_true, y_pred)
         # 避免除零
         mask = y_true != 0
-        mape = np.mean(np.abs((y_true[mask] - y_pred[mask]) / y_true[mask])) * 100
+        mape = float("nan")
+        if mask.any():
+            mape = np.mean(np.abs((y_true[mask] - y_pred[mask]) / y_true[mask])) * 100
         
         self.results[model_name] = {
             'RMSE': rmse,
