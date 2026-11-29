@@ -398,10 +398,11 @@ class SchedulingEnvV3(gym.Env):
             # 暂用当前负载重复预测
              try:
                  p1 = self.predictor.predict_next_workload()
-                 preds = [p1, p1, p1] # 简化
+                 if np.isfinite(p1):
+                     preds = [p1, p1, p1]
              except:
                  pass
-        state.extend([min(1.0, p) for p in preds])
+        state.extend(np.clip(preds, 0.0, 1.0))
         
         # [18-21] Idle Times (简化: 1 - load)
         for i in range(self.num_nodes):
