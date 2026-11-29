@@ -21,7 +21,7 @@ from predictor import WorkloadPredictor
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 from sklearn.preprocessing import MinMaxScaler
 from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import LSTM, Dense, Bidirectional, Dropout
+from tensorflow.keras.layers import Input, LSTM, Dense, Bidirectional, Dropout
 from tensorflow.keras.callbacks import EarlyStopping
 from statsmodels.tsa.arima.model import ARIMA
 import warnings
@@ -391,11 +391,11 @@ class PredictionBaselineComparison:
 
     def _build_train_dl_model(self, model_type):
         """构建和训练深度学习基线模型 (LSTM / BiLSTM)"""
-        model = Sequential()
+        model = Sequential([Input(shape=(self.lookback, 1))])
         if model_type == 'LSTM':
-            model.add(LSTM(64, activation='relu', input_shape=(self.lookback, 1)))
+            model.add(LSTM(64, activation='relu'))
         elif model_type == 'Bi-LSTM':
-            model.add(Bidirectional(LSTM(64, activation='relu'), input_shape=(self.lookback, 1)))
+            model.add(Bidirectional(LSTM(64, activation='relu')))
             
         model.add(Dense(32, activation='relu'))
         model.add(Dropout(0.2))
