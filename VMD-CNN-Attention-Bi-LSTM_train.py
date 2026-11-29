@@ -100,8 +100,11 @@ def perform_vmd_core(data, config):
     
     # 执行VMD分解
     # u shape: (K, N)
-    u, u_hat, omega = VMD(data, alpha, tau, K, DC, init, tol)
-    return u
+    sample_count = len(data)
+    # vmdpy discards the last sample of an odd-length series.
+    signal = np.pad(data, (0, sample_count % 2), mode="edge")
+    modes, _, _ = VMD(signal, alpha, tau, K, DC, init, tol)
+    return modes[:, :sample_count]
 
 
 def process_vmd_secure(df, config):

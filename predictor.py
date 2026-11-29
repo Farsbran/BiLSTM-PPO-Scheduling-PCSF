@@ -168,8 +168,11 @@ class WorkloadPredictor:
         Returns:
             IMFs: (K, N) 分解后的模态分量
         """
-        u, u_hat, omega = VMD(
-            data,
+        sample_count = len(data)
+        # vmdpy discards the last sample of an odd-length series.
+        signal = np.pad(data, (0, sample_count % 2), mode="edge")
+        u, _, _ = VMD(
+            signal,
             self.vmd_alpha,
             self.vmd_tau,
             self.vmd_K,
@@ -177,7 +180,7 @@ class WorkloadPredictor:
             self.vmd_init,
             self.vmd_tol
         )
-        return u
+        return u[:, :sample_count]
     
     def _required_history(self) -> int:
         return self.lookback + (self.vmd_buffer_size if self.use_vmd else 0)
