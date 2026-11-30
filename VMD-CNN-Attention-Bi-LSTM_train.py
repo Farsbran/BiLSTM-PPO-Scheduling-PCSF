@@ -3,6 +3,8 @@ VMD-CNN-Attention-BiLSTM 预测模型训练脚本
 用于算力需求预测
 """
 
+import argparse
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -622,7 +624,7 @@ def save_results(model, history, metrics, config):
 
 
 # ========== 主函数 ==========
-def main():
+def main(config=None):
     """
     主训练流程 (修改版)
     """
@@ -631,7 +633,8 @@ def main():
     print("="*70)
     
     # 配置
-    config = Config()
+    if config is None:
+        config = Config()
     
     # 1. 加载数据
     _, df = load_and_preprocess_data(config)
@@ -692,9 +695,20 @@ def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Train the workload forecaster.")
+    parser.add_argument("--data", default=Config.data_path, help="Workload CSV path.")
+    parser.add_argument("--epochs", type=int, default=Config.epochs)
+    args = parser.parse_args()
+    if args.epochs < 1:
+        parser.error("--epochs must be at least 1")
+
+    config = Config()
+    config.data_path = args.data
+    config.epochs = args.epochs
+
     # 设置matplotlib中文显示
     plt.rcParams['font.sans-serif'] = ['SimHei', 'DejaVu Sans']
     plt.rcParams['axes.unicode_minus'] = False
     
     # 执行训练
-    model, history, metrics = main()
+    model, history, metrics = main(config)
