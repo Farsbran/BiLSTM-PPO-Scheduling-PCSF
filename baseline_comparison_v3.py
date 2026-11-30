@@ -487,7 +487,8 @@ class PredictionBaselineComparison:
         models = list(self.results.keys())
         rmse = [self.results[m]['RMSE'] for m in models]
         mae = [self.results[m]['MAE'] for m in models]
-        mape = [self.results[m]['MAPE'] for m in models]
+        mape = np.asarray([self.results[m]['MAPE'] for m in models], dtype=float)
+        defined_mape = np.isfinite(mape)
         
         # Save CSV
         df_res = pd.DataFrame(self.results).T
@@ -509,15 +510,15 @@ class PredictionBaselineComparison:
         ax1.set_xticklabels(models, rotation=15)
         
         # 增加 ylim 避免 text 顶到边界
-        max_val1 = max(max(rmse), max(mae))
+        max_val1 = max(max(rmse), max(mae)) or 1.0
         ax1.set_ylim(0, max_val1 * 1.4)
         
         # MAPE on secondary y-axis
         ax2 = ax1.twinx()
-        rects3 = ax2.bar(x + width, mape, width, label='MAPE 平均绝对百分比误差 Mean Absolute Percentage Error', color='#e74c3c')
+        rects3 = ax2.bar(x[defined_mape] + width, mape[defined_mape], width, label='MAPE 平均绝对百分比误差 Mean Absolute Percentage Error', color='#e74c3c')
         ax2.set_ylabel('MAPE / %')
         
-        max_val2 = max(mape)
+        max_val2 = mape[defined_mape].max(initial=0.0) or 1.0
         ax2.set_ylim(0, max_val2 * 1.4)
         
         # 合并图例放到图的外面下方
