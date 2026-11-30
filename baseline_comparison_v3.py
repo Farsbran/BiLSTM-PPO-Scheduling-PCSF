@@ -622,10 +622,15 @@ def main(argv=None):
         default="scheduling",
         help="Comparison to run (default: both scheduling groups).",
     )
-    experiment = parser.parse_args(argv).experiment
+    parser.add_argument("--data", help="Workload CSV for the prediction comparison.")
+    args = parser.parse_args(argv)
+    experiment = args.experiment
+    if args.data is not None and experiment != "prediction":
+        parser.error("--data requires --experiment prediction")
 
     if experiment == "prediction":
-        PredictionBaselineComparison().run_all()
+        options = {"data_path": args.data} if args.data is not None else {}
+        PredictionBaselineComparison(**options).run_all()
     else:
         comparison = BaselineComparisonV3()
         if experiment in ("scheduling", "group1"):
