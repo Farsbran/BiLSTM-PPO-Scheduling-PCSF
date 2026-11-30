@@ -152,6 +152,9 @@ class SchedulingEnvV3(gym.Env):
         return self._get_state(), self._get_info()
 
     def step(self, action: int):
+        if not self.action_space.contains(action):
+            raise ValueError(f"Action {action!r} is outside the scheduling action space")
+        action = int(action)
         self.current_step += 1
         reward = 0.0
         action_type = "UNKNOWN"
