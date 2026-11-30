@@ -9,6 +9,7 @@ import json
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from pathlib import Path
 from typing import Dict
 
 from scheduling_env_v3 import SchedulingEnvV3
@@ -445,7 +446,8 @@ class PredictionBaselineComparison:
             import sys
             
             # 动态加载带连字符的模块
-            spec = importlib.util.spec_from_file_location("vmd_train", "VMD-CNN-Attention-Bi-LSTM_train.py")
+            training_path = Path(__file__).with_name("VMD-CNN-Attention-Bi-LSTM_train.py")
+            spec = importlib.util.spec_from_file_location("vmd_train", training_path)
             vmd_train = importlib.util.module_from_spec(spec)
             sys.modules["vmd_train"] = vmd_train
             spec.loader.exec_module(vmd_train)
@@ -473,7 +475,7 @@ class PredictionBaselineComparison:
                 self._calculate_metrics(y_test_scaled, preds, 'Proposed (VMD-CNN-Att-BiLSTM)')
                 
             else:
-                 print("  Model file not found! Please run VMD_CNN_Attention_Bi_LSTM_train.py first.")
+                 print("  Model file not found! Please run VMD-CNN-Attention-Bi-LSTM_train.py first.")
         except Exception as e:
             print(f"  Failed to evaluate proposed model: {e}")
             import traceback
