@@ -131,6 +131,12 @@ def process_vmd_secure(df, config):
     
     print(f"原始数据划分: 训练集 {len(train_raw)}, 测试集 {len(test_raw)}")
     
+    buffer_size = config.vmd_buffer_size
+    if buffer_size < 0:
+        raise ValueError("vmd_buffer_size must be non-negative")
+    if len(train_raw) < buffer_size:
+        raise ValueError("训练集数据量太少，无法提供足够的 VMD 缓冲！")
+
     # 2. 处理训练集 (Train Set)
     print("正在分解训练集...")
     train_imfs = perform_vmd_core(train_raw, config) # Shape: (K, N_train)
@@ -138,19 +144,15 @@ def process_vmd_secure(df, config):
     # 3. 处理测试集 (Test Set) - 关键步骤：带 Buffer
     print(f"正在分解测试集 (使用前 {config.vmd_buffer_size} 个点作为缓冲)...")
     
-    # 确保训练集足够长以提供 Buffer
-    if len(train_raw) < config.vmd_buffer_size:
-        raise ValueError("训练集数据量太少，无法提供足够的 VMD 缓冲！")
-        
     # 拼接：Train末尾 + Test全部
-    buffer_data = train_raw[-config.vmd_buffer_size:]
+    buffer_data = train_raw[len(train_raw) - buffer_size:]
     test_input_with_buffer = np.concatenate([buffer_data, test_raw])
     
     # 分解拼接后的数据
     test_imfs_with_buffer = perform_vmd_core(test_input_with_buffer, config)
     
     # 截断：去除前面的 buffer 部分，只保留属于测试集的时间段
-    test_imfs = test_imfs_with_buffer[:, config.vmd_buffer_size:]
+    test_imfs = test_imfs_with_buffer[:, buffer_size:]
     
     print(f"训练集 IMF 形状: {train_imfs.shape}")
     print(f"测试集 IMF 形状: {test_imfs.shape} (已去除 Buffer 影响)")
