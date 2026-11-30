@@ -70,6 +70,15 @@ def load_and_preprocess_data(config):
     """
     print("正在加载数据...")
     df = pd.read_csv(config.data_path)
+    required = {"time_window", config.target_column}
+    missing = sorted(required.difference(df.columns))
+    if missing:
+        names = ", ".join(missing)
+        raise ValueError(f"{config.data_path}: missing CSV columns: {names}")
+    df[config.target_column] = pd.to_numeric(df[config.target_column], errors="raise")
+    values = df[config.target_column].to_numpy(dtype=float)
+    if not np.isfinite(values).all():
+        raise ValueError(f"{config.data_path}: workload values must be finite")
     
     # 按时间窗口排序
     df = df.sort_values('time_window').reset_index(drop=True)
