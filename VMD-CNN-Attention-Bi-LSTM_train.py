@@ -505,6 +505,7 @@ def visualize_results(history, y_test, y_pred, config):
     可视化训练历史和预测结果
     """
     print("\n正在生成可视化结果...")
+    os.makedirs(config.result_save_path, exist_ok=True)
     
     # 1. 训练历史
     fig, axes = plt.subplots(1, 2, figsize=(15, 5))
@@ -613,6 +614,8 @@ def save_results(model, history, metrics, config):
     保存模型和结果
     """
     print("\n正在保存结果...")
+    os.makedirs(config.model_save_path, exist_ok=True)
+    os.makedirs(config.result_save_path, exist_ok=True)
     
     # 保存最终模型
     model.save(f'{config.model_save_path}/final_model.h5')
