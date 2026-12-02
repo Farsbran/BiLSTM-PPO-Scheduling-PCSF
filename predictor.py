@@ -103,6 +103,13 @@ class WorkloadPredictor:
             vmd_buffer_size: VMD缓冲区大小
             use_vmd: 是否使用VMD分解（消融实验用）
         """
+        if lookback < 1:
+            raise ValueError("lookback must be positive")
+        if vmd_buffer_size < 0:
+            raise ValueError("vmd_buffer_size must be non-negative")
+        if use_vmd and lookback + vmd_buffer_size < 2:
+            raise ValueError("VMD requires at least two history samples")
+
         self.model_path = model_path
         self.scaler_path = scaler_path
         
