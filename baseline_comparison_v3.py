@@ -629,7 +629,15 @@ def main(argv=None):
         help="Comparison to run (default: both scheduling groups).",
     )
     parser.add_argument("--data", help="Workload CSV for the prediction comparison.")
+    parser.add_argument("--episodes", type=int, help="Evaluation episodes per scheduling policy.")
+    parser.add_argument("--timesteps", type=int, help="Training budget for an uncached scheduling policy.")
     args = parser.parse_args(argv)
+    scheduling_options = {"--episodes": args.episodes, "--timesteps": args.timesteps}
+    for flag, value in scheduling_options.items():
+        if value is not None and value < 1:
+            parser.error(f"{flag} must be at least 1")
+        if value is not None and args.experiment == "prediction":
+            parser.error(f"{flag} applies only to scheduling experiments")
     experiment = args.experiment
     if args.data is not None and experiment != "prediction":
         parser.error("--data requires --experiment prediction")
@@ -639,10 +647,12 @@ def main(argv=None):
         PredictionBaselineComparison(**options).run_all()
     else:
         comparison = BaselineComparisonV3()
+        episodes = args.episodes if args.episodes is not None else 5
+        timesteps = args.timesteps if args.timesteps is not None else 20000
         if experiment in ("scheduling", "group1"):
-            comparison.run_group1_baselines(n_episodes=5, ppo_timesteps=20000)
+            comparison.run_group1_baselines(n_episodes=episodes, ppo_timesteps=timesteps)
         if experiment in ("scheduling", "group2"):
-            comparison.run_group2_baselines(n_episodes=5, ppo_timesteps=20000)
+            comparison.run_group2_baselines(n_episodes=episodes, ppo_timesteps=timesteps)
 
     print("\n[OK] Experiments completed!")
 
