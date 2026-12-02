@@ -155,6 +155,7 @@ class SchedulingEnvV3(gym.Env):
         if not self.action_space.contains(action):
             raise ValueError(f"Action {action!r} is outside the scheduling action space")
         action = int(action)
+        energy_before_action = self.total_energy
         self.current_step += 1
         reward = 0.0
         action_type = "UNKNOWN"
@@ -194,6 +195,8 @@ class SchedulingEnvV3(gym.Env):
             else:
                  reward -= 5.0 # 空闲等待也给予轻微惩罚，鼓励分配或迁移动作
         
+        transfer_energy = self.total_energy - energy_before_action
+
         # === 2. 环境演化 (Time Step) ===
         # 模拟时间流逝: 1秒
         step_duration = 1.0 
@@ -253,6 +256,8 @@ class SchedulingEnvV3(gym.Env):
         
         info = self._get_info()
         info['energy'] = step_energy
+        info['transfer_energy'] = transfer_energy
+        info['total_energy'] = self.total_energy
         info['action_type'] = action_type
         
         return self._get_state(), reward, terminated, truncated, info
@@ -428,6 +433,7 @@ class SchedulingEnvV3(gym.Env):
             'time': self.current_time,
             'completed': self.completed_count,
             'energy': self.total_energy,
+            'total_energy': self.total_energy,
             'violates': self.violate_count,
             'pending': 1 if self.pending_task else 0,
             'waiting': len(self.wait_queue)
