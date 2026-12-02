@@ -328,6 +328,12 @@ class PredictionBaselineComparison:
         split_idx = int(len(full_data) * (1 - self.test_split))
         self.train_raw = full_data[:split_idx]
         self.test_raw = full_data[split_idx:]
+        minimum = self.lookback + self.forecast_horizon
+        # Keras validation_split needs at least two training sequences.
+        if len(self.train_raw) < minimum + 1:
+            raise ValueError(f"Training data must have at least {minimum + 1} workload rows")
+        if len(self.test_raw) < self.forecast_horizon:
+            raise ValueError(f"Test data must have at least {self.forecast_horizon} workload rows")
         
         # 对于纯 LSTM 和 BiLSTM，我们需要归一化
         self.scaler = MinMaxScaler(feature_range=(0, 1))
