@@ -141,6 +141,10 @@ def process_vmd_secure(df, config):
     if len(train_raw) < buffer_size:
         raise ValueError("训练集数据量太少，无法提供足够的 VMD 缓冲！")
 
+    first_target = config.lookback + config.forecast_horizon - 1
+    if len(train_raw) <= first_target or len(test_raw) <= first_target:
+        raise ValueError("Training and test splits must each contain a complete forecasting window")
+
     # 2. 处理训练集 (Train Set)
     print("正在分解训练集...")
     train_imfs = perform_vmd_core(train_raw, config) # Shape: (K, N_train)
@@ -656,6 +660,8 @@ def main(config=None):
     # 注意：这里不需要 shuffle=False 的严格时间切分，因为我们已经处理好了序列
     # 但为了可视化方便，通常还是保持 shuffle=False
     val_split_ratio = config.validation_split / (1 - config.test_split) # 调整比例
+    if int(np.ceil(len(X_train_full) * val_split_ratio)) >= len(X_train_full):
+        raise ValueError("The validation split leaves no training windows")
     
     X_train, X_val, y_train, y_val = train_test_split(
         X_train_full, y_train_full,
