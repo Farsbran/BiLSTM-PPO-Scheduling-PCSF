@@ -346,10 +346,8 @@ class PredictionBaselineComparison:
         test_input_scaled = np.concatenate([train_scaled[-self.lookback:], test_scaled])
         self.X_test, self.y_test = self._create_sequences(test_input_scaled)
         
-        # 目标值仍然评估原始值，以避免归一化带来的误差失真，但上面序列生成的 y 是归一化后的，需要反归一化或直接使用原始值
-        # 为简单起见，我们在评估时将预测值反归一化，与 self.test_raw 进行对比
-        # 但是注意：y_test (来自序列生成) 长度为 len(test_raw)，其实际值对应 test_raw
-        self.y_true = self.test_raw # 取决于 _create_sequences 的实现，我们保证它对齐
+        # The first target is horizon - 1 samples into the test split.
+        self.y_true = self.test_raw[self.forecast_horizon - 1:]
         print(f"  Train samples: {len(self.X_train)}, Test samples: {len(self.X_test)}")
 
     def _create_sequences(self, data):
@@ -429,7 +427,7 @@ class PredictionBaselineComparison:
         preds_scaled = lstm_model.predict(X_te, verbose=0)
         preds = self.scaler.inverse_transform(preds_scaled).flatten()
         self.predictions_lstm = preds
-        self._calculate_metrics(self.test_raw, preds, 'Pure LSTM')
+        self._calculate_metrics(self.y_true, preds, 'Pure LSTM')
         
         # 2. Pure Bi-LSTM
         print("\n--- Training & Evaluating Pure Bi-LSTM ---")
@@ -437,7 +435,7 @@ class PredictionBaselineComparison:
         preds_scaled = bilstm_model.predict(X_te, verbose=0)
         preds = self.scaler.inverse_transform(preds_scaled).flatten()
         self.predictions_bilstm = preds
-        self._calculate_metrics(self.test_raw, preds, 'Pure Bi-LSTM')
+        self._calculate_metrics(self.y_true, preds, 'Pure Bi-LSTM')
 
     def run_proposed_model(self):
         print("\n--- Evaluating Proposed Model (VMD-CNN-Attention-BiLSTM) ---")
