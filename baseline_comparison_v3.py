@@ -402,6 +402,8 @@ class PredictionBaselineComparison:
             model.add(LSTM(64, activation='relu'))
         elif model_type == 'Bi-LSTM':
             model.add(Bidirectional(LSTM(64, activation='relu')))
+        else:
+            raise ValueError(f"Unknown recurrent baseline: {model_type}")
             
         model.add(Dense(32, activation='relu'))
         model.add(Dropout(0.2))
