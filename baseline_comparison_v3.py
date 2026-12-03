@@ -358,14 +358,22 @@ class PredictionBaselineComparison:
         return np.array(X), np.array(y)
 
     def _calculate_metrics(self, y_true, y_pred, model_name):
-        mse = mean_squared_error(y_true, y_pred)
+        targets = np.asarray(y_true)
+        estimates = np.asarray(y_pred)
+        if targets.ndim == 2 and targets.shape[1] == 1:
+            targets = targets[:, 0]
+        if estimates.ndim == 2 and estimates.shape[1] == 1:
+            estimates = estimates[:, 0]
+        if targets.ndim != 1 or estimates.ndim != 1:
+            raise ValueError("Baseline metrics require single-output forecasts")
+        mse = mean_squared_error(targets, estimates)
         rmse = np.sqrt(mse)
-        mae = mean_absolute_error(y_true, y_pred)
+        mae = mean_absolute_error(targets, estimates)
         # 避免除零
-        mask = y_true != 0
+        mask = targets != 0
         mape = float("nan")
         if mask.any():
-            mape = np.mean(np.abs((y_true[mask] - y_pred[mask]) / y_true[mask])) * 100
+            mape = np.mean(np.abs((targets[mask] - estimates[mask]) / targets[mask])) * 100
         
         self.results[model_name] = {
             'RMSE': rmse,
