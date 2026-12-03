@@ -159,6 +159,8 @@ class BaselineComparisonV3:
         
     def _evaluate_agent(self, agent, env, n_episodes: int) -> Dict:
         """评估代理"""
+        if n_episodes < 1:
+            raise ValueError("n_episodes must be at least 1")
         rewards = []
         times = []
         energies = []
