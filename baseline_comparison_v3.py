@@ -25,9 +25,6 @@ from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Input, LSTM, Dense, Bidirectional, Dropout
 from tensorflow.keras.callbacks import EarlyStopping
 from statsmodels.tsa.arima.model import ARIMA
-import warnings
-
-warnings.filterwarnings('ignore')
 
 # 设置绘图规范 (7磅 宋体, 英文字母变量通过 $mathtext$ 利用 stix 渲染为 Times New Roman 风格)
 plt.rcParams['font.sans-serif'] = ['SimSun']

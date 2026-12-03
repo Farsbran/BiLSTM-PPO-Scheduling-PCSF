@@ -14,10 +14,8 @@ from tensorflow.keras import layers, Model
 from sklearn.preprocessing import MinMaxScaler
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-import warnings
 import os
 from vmdpy import VMD
-warnings.filterwarnings('ignore')
 
 # 设置随机种子以确保可重复性
 np.random.seed(42)
