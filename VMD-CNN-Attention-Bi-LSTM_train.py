@@ -643,6 +643,11 @@ def main(config=None):
     if config is None:
         config = Config()
     
+    if not 0 < config.test_split < 1:
+        raise ValueError("test_split must be between 0 and 1")
+    if not 0 < config.validation_split < 1 - config.test_split:
+        raise ValueError("validation_split must leave a nonempty training fraction")
+
     # 1. 加载数据
     _, df = load_and_preprocess_data(config)
     
