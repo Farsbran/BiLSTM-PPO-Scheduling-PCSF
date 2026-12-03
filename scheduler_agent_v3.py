@@ -65,13 +65,14 @@ class SchedulerAgentV3:
         return action
 
 class RandomAgentV3:
-    def __init__(self, env):
+    def __init__(self, env, seed: Optional[int] = None):
         self.env = env
+        self.rng = np.random.default_rng(seed) if seed is not None else np.random
         
     def predict(self, state, deterministic=True):
         mask = self.env._getActionMask()
         valid = np.where(mask > 0)[0]
-        return np.random.choice(valid)
+        return self.rng.choice(valid)
 
 class GreedyAgentV3:
     """
