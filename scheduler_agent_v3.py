@@ -43,6 +43,8 @@ class SchedulerAgentV3:
             gae_lambda=Config.GAE_LAMBDA,
             clip_range=Config.CLIP_RANGE,
             ent_coef=Config.ENT_COEF,
+            vf_coef=Config.VF_COEF,
+            max_grad_norm=Config.MAX_GRAD_NORM,
             verbose=verbose,
             device=Config.DEVICE,
             # 自定义网络结构: shared layers -> separate pi/vf
