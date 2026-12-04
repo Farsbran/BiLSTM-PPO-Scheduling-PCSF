@@ -17,10 +17,6 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 import os
 from vmdpy import VMD
 
-# 设置随机种子以确保可重复性
-np.random.seed(42)
-tf.random.set_seed(42)
-
 # ========== 配置参数 ==========
 class Config:
     # 数据参数
@@ -53,6 +49,7 @@ class Config:
     # 训练参数
     batch_size = 32
     epochs = 100
+    random_seed = 42
     learning_rate = 0.001
     validation_split = 0.2
     test_split = 0.2
@@ -647,6 +644,8 @@ def main(config=None):
         raise ValueError("test_split must be between 0 and 1")
     if not 0 < config.validation_split < 1 - config.test_split:
         raise ValueError("validation_split must leave a nonempty training fraction")
+
+    keras.utils.set_random_seed(config.random_seed)
 
     # 1. 加载数据
     _, df = load_and_preprocess_data(config)
