@@ -209,6 +209,7 @@ class BaselineComparisonV3:
             'mean_energy': np.mean(energies),
             'std_energy': np.std(energies),
             'mean_violations': np.mean(violations),
+            'std_violations': np.std(violations),
             'action_stats': action_stats
         }
 
@@ -233,7 +234,8 @@ class BaselineComparisonV3:
                 'Reward': res['mean_reward'],
                 'Time(s)': res['mean_time'],
                 'Energy(J)': res['mean_energy'],
-                'Violations': res['mean_violations']
+                'Violations': res['mean_violations'],
+                'Violations Std': res.get('std_violations', np.nan)
             }
             row.update(res['action_stats'])
             rows.append(row)
