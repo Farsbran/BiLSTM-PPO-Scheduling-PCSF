@@ -4,6 +4,7 @@ Baseline Comparison V3 with Prediction Integration & Energy Awareness
 """
 
 import argparse
+from importlib import import_module
 import os
 import json
 import numpy as np
@@ -320,9 +321,10 @@ class PredictionBaselineComparison:
     def load_data(self):
         """加载用于深度学习和ARIMA的基础数据"""
         print("\n[Data] Loading and preprocessing dataset...")
-        df = pd.read_csv(self.data_path)
-        df = df.sort_values('time_window').reset_index(drop=True)
-        full_data = df['normalized_workload'].values
+        training = import_module("VMD-CNN-Attention-Bi-LSTM_train")
+        config = training.Config()
+        config.data_path = self.data_path
+        full_data, _ = training.load_and_preprocess_data(config)
         
         split_idx = int(len(full_data) * (1 - self.test_split))
         self.train_raw = full_data[:split_idx]
@@ -455,15 +457,7 @@ class PredictionBaselineComparison:
             # 或者调用 Prediction 类的评估。鉴于 predictor.py 用于环境在线预测，这里我们采取简化仿真：
             # 利用已有的结果或者现场预测
             # 这里我们使用预处理函数从 train 脚本中进行推断，或者调用 VMD
-            import importlib.util
-            import sys
-            
-            # 动态加载带连字符的模块
-            training_path = Path(__file__).with_name("VMD-CNN-Attention-Bi-LSTM_train.py")
-            spec = importlib.util.spec_from_file_location("vmd_train", training_path)
-            vmd_train = importlib.util.module_from_spec(spec)
-            sys.modules["vmd_train"] = vmd_train
-            spec.loader.exec_module(vmd_train)
+            vmd_train = import_module("VMD-CNN-Attention-Bi-LSTM_train")
             
             from tensorflow import keras
             from predictor import AttentionLayer
