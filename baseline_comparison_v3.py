@@ -302,8 +302,10 @@ class PredictionBaselineComparison:
     """
     预测基线对比实验: 比较 VMD-CNN-Attention-BiLSTM (所提模型) 与纯 LSTM, 纯 Bi-LSTM, ARIMA 的预测效果。
     """
-    def __init__(self, data_path='workload_aggregated_60s.csv', result_dir='results/prediction_baselines'):
+    def __init__(self, data_path='workload_aggregated_60s.csv', result_dir='results/prediction_baselines',
+                 model_path='models/best_model.h5'):
         self.data_path = data_path
+        self.model_path = Path(model_path)
         self.result_dir = result_dir
         os.makedirs(result_dir, exist_ok=True)
         self.results = {}
@@ -463,8 +465,8 @@ class PredictionBaselineComparison:
             from predictor import AttentionLayer
             
             # 使用保存的模型
-            model_path = 'models/best_model.h5'
-            if os.path.exists(model_path):
+            model_path = self.model_path
+            if model_path.is_file():
                 model = keras.models.load_model(model_path, custom_objects={'AttentionLayer': AttentionLayer}, compile=False)
                 
                 print("  Recreating VMD sequences to match test set without leakage...")
@@ -482,7 +484,7 @@ class PredictionBaselineComparison:
                 self._calculate_metrics(y_test_scaled, preds, 'Proposed (VMD-CNN-Att-BiLSTM)')
                 
             else:
-                 print("  Model file not found! Please run VMD-CNN-Attention-Bi-LSTM_train.py first.")
+                print(f"  Model file not found: {model_path}")
         except Exception as e:
             print(f"  Failed to evaluate proposed model: {e}")
             import traceback
@@ -630,6 +632,7 @@ def main(argv=None):
         help="Comparison to run (default: both scheduling groups).",
     )
     parser.add_argument("--data", help="Workload CSV for the prediction comparison.")
+    parser.add_argument("--model", help="Keras checkpoint for the prediction comparison.")
     parser.add_argument("--episodes", type=int, help="Evaluation episodes per scheduling policy.")
     parser.add_argument("--timesteps", type=int, help="Training budget for an uncached scheduling policy.")
     args = parser.parse_args(argv)
@@ -640,11 +643,17 @@ def main(argv=None):
         if value is not None and args.experiment == "prediction":
             parser.error(f"{flag} applies only to scheduling experiments")
     experiment = args.experiment
-    if args.data is not None and experiment != "prediction":
-        parser.error("--data requires --experiment prediction")
+    if experiment != "prediction":
+        for flag, value in (("--data", args.data), ("--model", args.model)):
+            if value is not None:
+                parser.error(f"{flag} requires --experiment prediction")
 
     if experiment == "prediction":
-        options = {"data_path": args.data} if args.data is not None else {}
+        options = {}
+        if args.data is not None:
+            options["data_path"] = args.data
+        if args.model is not None:
+            options["model_path"] = args.model
         PredictionBaselineComparison(**options).run_all()
     else:
         comparison = BaselineComparisonV3()
