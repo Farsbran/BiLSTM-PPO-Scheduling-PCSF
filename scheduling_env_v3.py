@@ -3,6 +3,8 @@
 集成预测模块、任务迁移与能耗感知奖励
 """
 
+import logging
+
 import gymnasium as gym
 from gymnasium import spaces
 import numpy as np
@@ -11,6 +13,8 @@ from collections import deque
 
 from config import Config
 from predictor import WorkloadPredictor
+
+logger = logging.getLogger(__name__)
 
 class Task:
     """任务对象"""
@@ -402,14 +406,13 @@ class SchedulingEnvV3(gym.Env):
         # 获取未来3步预测
         preds = [0.0, 0.0, 0.0]
         if self.use_predictor and self.predictor.get_buffer_status()['ready_for_prediction']:
-            # 这里简化: 连续预测3次，实际应该用多步预测模型
-            # 暂用当前负载重复预测
-             try:
-                 p1 = self.predictor.predict_next_workload()
-                 if np.isfinite(p1):
-                     preds = [p1, p1, p1]
-             except:
-                 pass
+            # The current predictor supplies a one-step forecast.
+            try:
+                p1 = self.predictor.predict_next_workload()
+                if np.isfinite(p1):
+                    preds = [p1, p1, p1]
+            except Exception:
+                logger.debug("Workload forecast failed, using zero forecasts", exc_info=True)
         state.extend(np.clip(preds, 0.0, 1.0))
         
         # [18-21] Idle Times (简化: 1 - load)
