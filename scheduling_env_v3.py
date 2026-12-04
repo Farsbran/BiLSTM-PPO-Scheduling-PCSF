@@ -143,11 +143,11 @@ class SchedulingEnvV3(gym.Env):
         # 重置预测器并预热
         if self.use_predictor:
             self.predictor.reset()
-            # 简单预热: 注入一些随机历史数据
-            # 实际应用中应该加载真实历史
-            if hasattr(self, 'history_data') and len(self.history_data) > 0:
-                 for val in self.history_data[:550]: # 确保足够预热
-                     self.predictor.update_history(val)
+            history = getattr(self, "history_data", None)
+            if history is not None:
+                required = self.predictor.get_buffer_status()["required_for_prediction"]
+                for workload in history[-required:]:
+                    self.predictor.update_history(workload)
         
         return self._get_state(), self._get_info()
 
