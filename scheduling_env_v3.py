@@ -131,6 +131,7 @@ class SchedulingEnvV3(gym.Env):
         self.workload_history = []
 
     def reset(self, seed: Optional[int] = None, options: Optional[dict] = None):
+        """Reset the episode, optionally supplying workload history via options["history_data"]."""
         super().reset(seed=seed)
         
         self.active_tasks = []
@@ -148,6 +149,8 @@ class SchedulingEnvV3(gym.Env):
         if self.use_predictor:
             self.predictor.reset()
             history = getattr(self, "history_data", None)
+            if options is not None:
+                history = options.get("history_data", history)
             if history is not None:
                 required = self.predictor.get_buffer_status()["required_for_prediction"]
                 for workload in history[-required:]:
