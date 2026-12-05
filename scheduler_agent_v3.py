@@ -51,9 +51,9 @@ class SchedulerAgentV3:
             policy_kwargs=dict(net_arch=dict(pi=[256, 128], vf=[256, 128]))
         )
         
-    def train(self, total_timesteps: int = Config.TOTAL_TIMESTEPS, save_path: str = "models/ppo_v3"):
+    def train(self, total_timesteps: int = Config.TOTAL_TIMESTEPS, save_path: str = "models/ppo_v3", *, progress_bar: bool = True):
         print(f"Training for {total_timesteps} timesteps...")
-        self.model.learn(total_timesteps=total_timesteps, progress_bar=True)
+        self.model.learn(total_timesteps=total_timesteps, progress_bar=progress_bar)
         
         if save_path:
             Path(save_path).parent.mkdir(parents=True, exist_ok=True)
@@ -213,9 +213,9 @@ class DQNAgentV3:
             policy_kwargs=dict(net_arch=[256, 128])
         )
 
-    def train(self, total_timesteps: int = Config.TOTAL_TIMESTEPS, save_path: str = "models/dqn_v3"):
+    def train(self, total_timesteps: int = Config.TOTAL_TIMESTEPS, save_path: str = "models/dqn_v3", *, progress_bar: bool = True):
         print(f"Training DQN for {total_timesteps} timesteps...")
-        self.model.learn(total_timesteps=total_timesteps, progress_bar=True)
+        self.model.learn(total_timesteps=total_timesteps, progress_bar=progress_bar)
         
         if save_path:
             Path(save_path).parent.mkdir(parents=True, exist_ok=True)
