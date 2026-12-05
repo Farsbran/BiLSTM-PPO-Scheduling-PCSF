@@ -658,6 +658,8 @@ def main(argv=None):
         if args.data is not None:
             options["data_path"] = args.data
         if args.model is not None:
+            if not Path(args.model).is_file():
+                parser.error(f"--model file does not exist: {args.model}")
             options["model_path"] = args.model
         PredictionBaselineComparison(**options).run_all()
     else:
