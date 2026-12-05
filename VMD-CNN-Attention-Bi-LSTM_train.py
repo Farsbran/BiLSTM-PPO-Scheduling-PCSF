@@ -461,7 +461,14 @@ def evaluate_model(model, X_test, y_test, config):
     print("\n正在评估模型...")
     
     # 预测
-    y_pred = model.predict(X_test, verbose=0).flatten()
+    y_test = np.asarray(y_test)
+    y_pred = np.asarray(model.predict(X_test, verbose=0))
+    if y_test.ndim == 2 and y_test.shape[1] == 1:
+        y_test = y_test[:, 0]
+    if y_pred.ndim == 2 and y_pred.shape[1] == 1:
+        y_pred = y_pred[:, 0]
+    if y_test.ndim != 1 or y_pred.ndim != 1:
+        raise ValueError("Forecast evaluation requires a single output per sample")
     
     # 计算评估指标
     mse = mean_squared_error(y_test, y_pred)
