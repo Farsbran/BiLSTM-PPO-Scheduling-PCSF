@@ -200,6 +200,8 @@ class WorkloadPredictor:
             new_workload: 新的负载值
             trim: 是否修剪缓冲区（初始加载时可设为False）
         """
+        if not np.isfinite(new_workload):
+            raise ValueError("Workload history requires a finite numeric value")
         self.history_buffer.append(new_workload)
         
         # 维持缓冲区大小（仅在trim=True时）
