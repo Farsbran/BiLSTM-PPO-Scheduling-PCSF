@@ -637,6 +637,7 @@ def main(argv=None):
     parser.add_argument("--model", help="Keras checkpoint for the prediction comparison.")
     parser.add_argument("--episodes", type=int, help="Evaluation episodes per scheduling policy.")
     parser.add_argument("--timesteps", type=int, help="Training budget for an uncached scheduling policy.")
+    parser.add_argument("--result-dir", help="Directory for figures and metrics.")
     args = parser.parse_args(argv)
     scheduling_options = {"--episodes": args.episodes, "--timesteps": args.timesteps}
     for flag, value in scheduling_options.items():
@@ -650,15 +651,17 @@ def main(argv=None):
             if value is not None:
                 parser.error(f"{flag} requires --experiment prediction")
 
+    options = {}
+    if args.result_dir is not None:
+        options["result_dir"] = args.result_dir
     if experiment == "prediction":
-        options = {}
         if args.data is not None:
             options["data_path"] = args.data
         if args.model is not None:
             options["model_path"] = args.model
         PredictionBaselineComparison(**options).run_all()
     else:
-        comparison = BaselineComparisonV3()
+        comparison = BaselineComparisonV3(**options)
         episodes = args.episodes if args.episodes is not None else 5
         timesteps = args.timesteps if args.timesteps is not None else 20000
         if experiment in ("scheduling", "group1"):
