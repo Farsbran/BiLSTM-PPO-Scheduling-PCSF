@@ -463,6 +463,9 @@ class PredictionBaselineComparison:
         self._calculate_metrics(self.y_true, preds, 'Pure Bi-LSTM')
 
     def run_proposed_model(self):
+        model_name = 'Proposed (VMD-CNN-Att-BiLSTM)'
+        self.results.pop(model_name, None)
+        self.predictions_proposed = []
         print("\n--- Evaluating Proposed Model (VMD-CNN-Attention-BiLSTM) ---")
         # 需要保证没有数据泄露并使用 VMD 处理
         try:
@@ -488,11 +491,10 @@ class PredictionBaselineComparison:
                 _, _, X_test, y_test_scaled, scaler_vmd = vmd_train.prepare_sequences_and_normalize(train_imfs, test_imfs, train_raw, test_raw, cfg)
                 
                 preds = model.predict(X_test, verbose=0).flatten()
-                self.predictions_proposed = preds
-                
                 # y_test_scaled 其实里面直接收集了目标预测点的 raw value, 名字带有 scaled 其实是个误导 (见原工程逻辑)
                 # 其长度可能比 test_raw 短 (因为 lookback)，我们需要一致地比较这部分
-                self._calculate_metrics(y_test_scaled, preds, 'Proposed (VMD-CNN-Att-BiLSTM)')
+                self._calculate_metrics(y_test_scaled, preds, model_name)
+                self.predictions_proposed = preds
                 
             else:
                 print(f"  Model file not found: {model_path}")
