@@ -166,6 +166,7 @@ class BaselineComparisonV3:
         times = []
         energies = []
         violations = [] # 超时数量
+        completions = []
         action_stats = {'ASSIGN': 0, 'OFFLOAD': 0, 'RELOAD': 0, 'WAIT': 0, 'UNKNOWN': 0}
         
         for ep in range(n_episodes):
@@ -198,6 +199,7 @@ class BaselineComparisonV3:
             times.append(env.current_time / max(1, env.completed_count)) # Avg time per task
             energies.append(env.total_energy)
             violations.append(env.violate_count)
+            completions.append(env.completed_count)
             
             print(f"Episode {ep+1}: Reward={ep_reward:.1f}, Energy={env.total_energy:.1f}J, Violate={env.violate_count}")
             
@@ -210,6 +212,8 @@ class BaselineComparisonV3:
             'std_energy': np.std(energies),
             'mean_violations': np.mean(violations),
             'std_violations': np.std(violations),
+            'mean_completed': np.mean(completions),
+            'std_completed': np.std(completions),
             'action_stats': action_stats
         }
 
@@ -238,7 +242,9 @@ class BaselineComparisonV3:
                 'Energy(J)': res['mean_energy'],
                 'Energy Std(J)': res.get('std_energy', np.nan),
                 'Violations': res['mean_violations'],
-                'Violations Std': res.get('std_violations', np.nan)
+                'Violations Std': res.get('std_violations', np.nan),
+                'Completed': res.get('mean_completed', np.nan),
+                'Completed Std': res.get('std_completed', np.nan)
             }
             row.update(res['action_stats'])
             rows.append(row)
