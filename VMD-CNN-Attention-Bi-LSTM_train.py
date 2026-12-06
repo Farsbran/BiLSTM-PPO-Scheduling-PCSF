@@ -187,8 +187,16 @@ def create_dataset_from_imfs(imfs_scaled, raw_target, config):
     lookback = config.lookback
     horizon = config.forecast_horizon
     
-    # 确保长度一致
-    assert len(imfs_scaled) == len(raw_target)
+    imfs_scaled = np.asarray(imfs_scaled)
+    raw_target = np.asarray(raw_target)
+    if imfs_scaled.ndim != 2 or raw_target.ndim != 1:
+        raise ValueError("Expected a two-dimensional IMF array and a one-dimensional target")
+    if len(imfs_scaled) != len(raw_target):
+        raise ValueError("IMF features and targets must have the same number of rows")
+    if lookback < 1 or horizon < 1:
+        raise ValueError("lookback and forecast_horizon must be positive")
+    if len(imfs_scaled) < lookback + horizon:
+        return np.empty((0, lookback, imfs_scaled.shape[1]), dtype=imfs_scaled.dtype), raw_target[:0]
     
     for i in range(len(imfs_scaled) - lookback - horizon + 1):
         # 特征：过去 lookback 个时间步的所有 IMF 分量
