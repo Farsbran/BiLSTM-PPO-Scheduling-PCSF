@@ -248,10 +248,10 @@ class WorkloadPredictor:
         X_input = np.expand_dims(X_input, axis=0)   # (1, lookback, features)
         
         # 模型预测
-        prediction = self.model.predict(X_input, verbose=0)
-        predicted_workload = float(prediction[0, 0])
-        
-        return predicted_workload
+        prediction = np.asarray(self.model.predict(X_input, verbose=0))
+        if prediction.shape not in ((1,), (1, 1)):
+            raise ValueError(f"Expected one forecast value, got shape {prediction.shape}")
+        return float(prediction.item())
     
     def reset(self):
         """重置预测器状态"""
