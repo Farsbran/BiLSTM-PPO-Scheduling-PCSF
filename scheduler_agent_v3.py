@@ -52,6 +52,8 @@ class SchedulerAgentV3:
         )
         
     def train(self, total_timesteps: int = Config.TOTAL_TIMESTEPS, save_path: str = "models/ppo_v3", *, progress_bar: bool = True):
+        if total_timesteps < 1:
+            raise ValueError("total_timesteps must be at least 1")
         print(f"Training for {total_timesteps} timesteps...")
         self.model.learn(total_timesteps=total_timesteps, progress_bar=progress_bar)
         
@@ -214,6 +216,8 @@ class DQNAgentV3:
         )
 
     def train(self, total_timesteps: int = Config.TOTAL_TIMESTEPS, save_path: str = "models/dqn_v3", *, progress_bar: bool = True):
+        if total_timesteps < 1:
+            raise ValueError("total_timesteps must be at least 1")
         print(f"Training DQN for {total_timesteps} timesteps...")
         self.model.learn(total_timesteps=total_timesteps, progress_bar=progress_bar)
         
