@@ -100,8 +100,8 @@ class SchedulingEnvV3(gym.Env):
         self.predictor = None
         if use_predictor:
             try:
-                model_path = predictor_model_path or Config.PREDICTION_MODEL_PATH
-                scaler_path = predictor_scaler_path or Config.SCALER_PATH
+                model_path = Config.PREDICTION_MODEL_PATH if predictor_model_path is None else predictor_model_path
+                scaler_path = Config.SCALER_PATH if predictor_scaler_path is None else predictor_scaler_path
                 self.predictor = WorkloadPredictor(
                     model_path=model_path,
                     scaler_path=scaler_path,
@@ -110,6 +110,8 @@ class SchedulingEnvV3(gym.Env):
                 print(f"[OK] Prediction module integrated (VMD={predictor_use_vmd})")
                 print(f"     Model: {model_path}")
             except Exception as e:
+                if predictor_model_path is not None or predictor_scaler_path is not None:
+                    raise
                 print(f"[WARNING] Prediction module load failed: {e}")
                 self.use_predictor = False
         
