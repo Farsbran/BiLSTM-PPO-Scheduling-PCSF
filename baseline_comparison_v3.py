@@ -232,8 +232,11 @@ class BaselineComparisonV3:
             row = {
                 'Agent': name,
                 'Reward': res['mean_reward'],
+                'Reward Std': res.get('std_reward', np.nan),
                 'Time(s)': res['mean_time'],
+                'Time Std(s)': res.get('std_time', np.nan),
                 'Energy(J)': res['mean_energy'],
+                'Energy Std(J)': res.get('std_energy', np.nan),
                 'Violations': res['mean_violations'],
                 'Violations Std': res.get('std_violations', np.nan)
             }
