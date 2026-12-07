@@ -459,9 +459,13 @@ class SchedulingEnvV3(gym.Env):
         # OFFLOAD (4-7): 必须有活跃任务可迁
         # 增加限制: 必须有 migration_count < 2 的任务，否则不让迁
         migratable_tasks = [t for t in self.active_tasks if t.migration_count < 2]
-        if len(migratable_tasks) == 0:
-             mask[4:8] = 0
-             mask[8:12] = 0
+        reload_sources = {
+            task.assigned_node for task in migratable_tasks
+            if task.assigned_node in (1, 2, 3) and task.progress > 0.7
+        }
+        for node in range(self.num_nodes):
+            mask[4 + node] = any(task.assigned_node != node for task in migratable_tasks)
+            mask[8 + node] = any(source != node for source in reload_sources)
              
         # WAIT (12): 必须有pending task且队列未满
         if not self.pending_task or len(self.wait_queue) >= self.wait_queue.maxlen:
