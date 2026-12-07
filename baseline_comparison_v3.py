@@ -38,8 +38,11 @@ plt.rcParams['mathtext.fontset'] = 'stix'
 
 class BaselineComparisonV3:
     
-    def __init__(self, result_dir: str = "results/scheduling_results_v3"):
+    def __init__(self, result_dir: str = "results/scheduling_results_v3", *, evaluation_seed: int | None = None):
         self.result_dir = result_dir
+        if evaluation_seed is not None and evaluation_seed < 0:
+            raise ValueError("evaluation_seed must be non-negative")
+        self.evaluation_seed = evaluation_seed
         os.makedirs(result_dir, exist_ok=True)
         # Store results separately for groups to visualize them separately
         self.results_group1 = {}
@@ -170,7 +173,10 @@ class BaselineComparisonV3:
         action_stats = {'ASSIGN': 0, 'OFFLOAD': 0, 'RELOAD': 0, 'WAIT': 0, 'UNKNOWN': 0}
         
         for ep in range(n_episodes):
-            state, info = env.reset()
+            if self.evaluation_seed is None:
+                state, info = env.reset()
+            else:
+                state, info = env.reset(seed=self.evaluation_seed + ep)
             terminated = False
             truncated = False
             ep_reward = 0
