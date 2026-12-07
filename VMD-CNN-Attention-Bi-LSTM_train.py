@@ -728,15 +728,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train the workload forecaster.")
     parser.add_argument("--data", default=Config.data_path, help="Workload CSV path.")
     parser.add_argument("--epochs", type=int, default=Config.epochs)
+    parser.add_argument("--seed", type=int, default=Config.random_seed, help="Random seed for training.")
     parser.add_argument("--model-dir", default=Config.model_save_path, help="Directory for model checkpoints.")
     parser.add_argument("--result-dir", default=Config.result_save_path, help="Directory for figures and metrics.")
     args = parser.parse_args()
     if args.epochs < 1:
         parser.error("--epochs must be at least 1")
+    if not 0 <= args.seed < 2**32:
+        parser.error("--seed must be between 0 and 4294967295")
 
     config = Config()
     config.data_path = args.data
     config.epochs = args.epochs
+    config.random_seed = args.seed
     config.model_save_path = args.model_dir
     config.result_save_path = args.result_dir
 
