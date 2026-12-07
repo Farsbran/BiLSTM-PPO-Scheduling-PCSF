@@ -473,45 +473,31 @@ class PredictionBaselineComparison:
         self.results.pop(model_name, None)
         self.predictions_proposed = []
         print("\n--- Evaluating Proposed Model (VMD-CNN-Attention-BiLSTM) ---")
-        # 需要保证没有数据泄露并使用 VMD 处理
-        try:
-            # VMD处理和预测非常耗时，我们为了对比可以直接读取 train 脚本产生的预测结果
-            # 或者调用 Prediction 类的评估。鉴于 predictor.py 用于环境在线预测，这里我们采取简化仿真：
-            # 利用已有的结果或者现场预测
-            # 这里我们使用预处理函数从 train 脚本中进行推断，或者调用 VMD
-            vmd_train = import_module("VMD-CNN-Attention-Bi-LSTM_train")
-            
-            from tensorflow import keras
-            from predictor import AttentionLayer
-            
-            # 使用保存的模型
-            model_path = self.model_path
-            if model_path.is_file():
-                model = keras.models.load_model(model_path, custom_objects={'AttentionLayer': AttentionLayer}, compile=False)
-                
-                print("  Recreating VMD sequences to match test set without leakage...")
-                cfg = vmd_train.Config()
-                cfg.data_path = self.data_path
-                cfg.test_split = self.test_split
-                cfg.lookback = self.lookback
-                cfg.forecast_horizon = self.forecast_horizon
-                cfg.vmd_buffer_size = self.vmd_buffer_size
-                _, df = vmd_train.load_and_preprocess_data(cfg)
-                train_imfs, test_imfs, train_raw, test_raw = vmd_train.process_vmd_secure(df, cfg)
-                _, _, X_test, y_test_scaled, scaler_vmd = vmd_train.prepare_sequences_and_normalize(train_imfs, test_imfs, train_raw, test_raw, cfg)
-                
-                preds = model.predict(X_test, verbose=0).flatten()
-                # y_test_scaled 其实里面直接收集了目标预测点的 raw value, 名字带有 scaled 其实是个误导 (见原工程逻辑)
-                # 其长度可能比 test_raw 短 (因为 lookback)，我们需要一致地比较这部分
-                self._calculate_metrics(y_test_scaled, preds, model_name)
-                self.predictions_proposed = preds
-                
-            else:
-                print(f"  Model file not found: {model_path}")
-        except Exception as e:
-            print(f"  Failed to evaluate proposed model: {e}")
-            import traceback
-            traceback.print_exc()
+        model_path = self.model_path
+        if not model_path.is_file():
+            print(f"  Model file not found: {model_path}")
+            return
+
+        vmd_train = import_module("VMD-CNN-Attention-Bi-LSTM_train")
+        from tensorflow import keras
+        from predictor import AttentionLayer
+
+        model = keras.models.load_model(
+            model_path, custom_objects={'AttentionLayer': AttentionLayer}, compile=False
+        )
+        print("  Recreating VMD sequences for the held-out test data...")
+        cfg = vmd_train.Config()
+        cfg.data_path = self.data_path
+        cfg.test_split = self.test_split
+        cfg.lookback = self.lookback
+        cfg.forecast_horizon = self.forecast_horizon
+        cfg.vmd_buffer_size = self.vmd_buffer_size
+        _, frame = vmd_train.load_and_preprocess_data(cfg)
+        decomposed = vmd_train.process_vmd_secure(frame, cfg)
+        _, _, inputs, targets, _ = vmd_train.prepare_sequences_and_normalize(*decomposed, cfg)
+        predictions = model.predict(inputs, verbose=0)
+        self._calculate_metrics(targets, predictions, model_name)
+        self.predictions_proposed = np.asarray(predictions).reshape(-1)
 
     def visualize_and_save(self):
         if not self.results:
