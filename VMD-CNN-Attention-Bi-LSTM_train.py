@@ -323,7 +323,9 @@ def build_ablation_model(config, input_shape, ablation_type='full'):
         'no_vmd': 'CNN_Attention_BiLSTM',
         'no_attention': 'VMD_CNN_BiLSTM'
     }
-    model_name = model_name_map.get(ablation_type, 'Ablation_Model')
+    if ablation_type not in model_name_map:
+        raise ValueError(f"Unknown ablation variant: {ablation_type}")
+    model_name = model_name_map[ablation_type]
     
     print(f"\n正在构建模型 [{ablation_type}]: {model_name} ...")
     
