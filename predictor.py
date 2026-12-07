@@ -145,7 +145,7 @@ class WorkloadPredictor:
     
     def _load_model(self):
         """加载预训练模型"""
-        if not os.path.exists(self.model_path):
+        if not os.path.isfile(self.model_path):
             raise FileNotFoundError(f"Model file not found: {self.model_path}")
         
         # 加载模型（使用本地定义的AttentionLayer）
@@ -159,7 +159,7 @@ class WorkloadPredictor:
     
     def _load_scaler(self):
         """加载归一化器"""
-        if not os.path.exists(self.scaler_path):
+        if not os.path.isfile(self.scaler_path):
             raise FileNotFoundError(f"Scaler file not found: {self.scaler_path}")
         
         self.scaler = joblib.load(self.scaler_path)
