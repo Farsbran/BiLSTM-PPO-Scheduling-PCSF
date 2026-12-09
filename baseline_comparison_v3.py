@@ -39,12 +39,13 @@ plt.rcParams['mathtext.fontset'] = 'stix'
 class BaselineComparisonV3:
     
     def __init__(self, result_dir: str = "results/scheduling_results_v3", *, evaluation_seed: int | None = None,
-                 policy_dir: str | Path = "models"):
+                 policy_dir: str | Path = "models", progress_bar: bool = True):
         self.result_dir = result_dir
         if evaluation_seed is not None and evaluation_seed < 0:
             raise ValueError("evaluation_seed must be non-negative")
         self.evaluation_seed = evaluation_seed
         self.policy_dir = Path(policy_dir)
+        self.progress_bar = progress_bar
         os.makedirs(result_dir, exist_ok=True)
         # Store results separately for groups to visualize them separately
         self.results_group1 = {}
@@ -90,7 +91,7 @@ class BaselineComparisonV3:
         model_path = self.policy_dir / "ppo_v3_with_pred.zip"
         if not model_path.is_file():
             print(f"Training PPO (With Prediction) for {ppo_timesteps} timesteps...")
-            ppo_agent.train(total_timesteps=ppo_timesteps, save_path=model_path)
+            ppo_agent.train(total_timesteps=ppo_timesteps, save_path=model_path, progress_bar=self.progress_bar)
         else:
             print("Loading pre-trained PPO model (With Prediction)...")
             from sb3_contrib import MaskablePPO
@@ -120,7 +121,7 @@ class BaselineComparisonV3:
             model_path_pred = self.policy_dir / "ppo_v3_with_pred.zip"
             if not model_path_pred.is_file():
                 print("Training PPO (With Predictor)...")
-                ppo_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_pred)
+                ppo_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_pred, progress_bar=self.progress_bar)
             else:
                 from sb3_contrib import MaskablePPO
                 ppo_pred.model = MaskablePPO.load(model_path_pred, env=ppo_pred.wrapped_env)
@@ -134,7 +135,7 @@ class BaselineComparisonV3:
         model_path_nopred = self.policy_dir / "ppo_v3_no_pred.zip"
         if not model_path_nopred.is_file():
             print(f"Training PPO (Without Prediction) for {ppo_timesteps} timesteps...")
-            ppo_no_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_nopred)
+            ppo_no_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_nopred, progress_bar=self.progress_bar)
         else:
             print("Loading pre-trained PPO model (Without Prediction)...")
             from sb3_contrib import MaskablePPO
@@ -147,7 +148,7 @@ class BaselineComparisonV3:
         model_path_dqn = self.policy_dir / "dqn_v3_no_pred.zip"
         if not model_path_dqn.is_file():
             print(f"Training DQN (Without Prediction) for {ppo_timesteps} timesteps...")
-            dqn_no_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_dqn)
+            dqn_no_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_dqn, progress_bar=self.progress_bar)
         else:
             print("Loading pre-trained DQN model (Without Prediction)...")
             from stable_baselines3 import DQN
@@ -649,7 +650,10 @@ def main(argv=None):
     parser.add_argument("--result-dir", help="Directory for figures and metrics.")
     parser.add_argument("--evaluation-seed", type=int, help="Seed for task arrivals during scheduling evaluation.")
     parser.add_argument("--policy-dir", help="Scheduling policy checkpoint directory.")
+    parser.add_argument("--no-progress", action="store_true", help="Disable scheduling training progress bars.")
     args = parser.parse_args(argv)
+    if args.no_progress and args.experiment == "prediction":
+        parser.error("--no-progress applies only to scheduling experiments")
     if args.policy_dir is not None and args.experiment == "prediction":
         parser.error("--policy-dir applies only to scheduling experiments")
     if args.evaluation_seed is not None:
@@ -685,6 +689,8 @@ def main(argv=None):
             options["evaluation_seed"] = args.evaluation_seed
         if args.policy_dir is not None:
             options["policy_dir"] = args.policy_dir
+        if args.no_progress:
+            options["progress_bar"] = False
         comparison = BaselineComparisonV3(**options)
         episodes = args.episodes if args.episodes is not None else 5
         timesteps = args.timesteps if args.timesteps is not None else 20000
@@ -698,4 +704,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
-
