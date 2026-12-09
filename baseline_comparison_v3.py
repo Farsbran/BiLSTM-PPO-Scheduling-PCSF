@@ -351,11 +351,12 @@ class PredictionBaselineComparison:
         training = import_module("VMD-CNN-Attention-Bi-LSTM_train")
         config = training.Config()
         config.data_path = self.data_path
-        full_data, _ = training.load_and_preprocess_data(config)
+        full_data, frame = training.load_and_preprocess_data(config)
         
         split_idx = int(len(full_data) * (1 - self.test_split))
         self.train_raw = full_data[:split_idx]
         self.test_raw = full_data[split_idx:]
+        self.test_windows = frame["time_window"].iloc[split_idx:].to_numpy()
         minimum = self.lookback + self.forecast_horizon
         # Keras validation_split needs at least two training sequences.
         if len(self.train_raw) < minimum + 1:
@@ -607,12 +608,16 @@ class PredictionBaselineComparison:
             (getattr(self, 'predictions_persistence', []), '6-Persistence', 'C3'),
         ]
         test_size = len(self.test_raw)
+        windows = getattr(self, "test_windows", np.arange(test_size))
+        forecasts = pd.DataFrame({"time_window": windows})
         for values, label, color in series:
             if not len(values):
                 continue
             x_axis = np.arange(test_size - len(values), test_size)
             ax.plot(x_axis, values, label=label, color=color, linewidth=1.0)
             ax.text(x_axis[-1], values[-1], label[0], color=color)
+            forecasts[label.split("-", 1)[1]] = pd.Series(values, index=x_axis)
+        forecasts.to_csv(Path(self.result_dir) / "prediction_timeseries.csv", index=False)
 
         ax.set_xlabel('时间序列窗口\nTime Series Window')
         ax.set_ylabel('归一化工作负载\nNormalized Workload')
