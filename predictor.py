@@ -251,7 +251,10 @@ class WorkloadPredictor:
         prediction = np.asarray(self.model.predict(X_input, verbose=0))
         if prediction.shape not in ((1,), (1, 1)):
             raise ValueError(f"Expected one forecast value, got shape {prediction.shape}")
-        return float(prediction.item())
+        value = float(prediction.item())
+        if not np.isfinite(value):
+            raise ValueError("Forecast output must be finite")
+        return value
     
     def reset(self):
         """重置预测器状态"""
