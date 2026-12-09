@@ -72,7 +72,8 @@ def load_and_preprocess_data(config):
     if missing:
         names = ", ".join(missing)
         raise ValueError(f"{config.data_path}: missing CSV columns: {names}")
-    if df["time_window"].isna().any():
+    windows = df["time_window"]
+    if windows.isna().any() or windows.astype(str).str.strip().eq("").any():
         raise ValueError(f"{config.data_path}: time_window values must be present")
     df[config.target_column] = pd.to_numeric(df[config.target_column], errors="raise")
     values = df[config.target_column].to_numpy(dtype=float)
