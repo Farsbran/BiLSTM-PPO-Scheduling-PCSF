@@ -323,9 +323,10 @@ class PredictionBaselineComparison:
     预测基线对比实验: 比较 VMD-CNN-Attention-BiLSTM (所提模型) 与纯 LSTM, 纯 Bi-LSTM, ARIMA 的预测效果。
     """
     def __init__(self, data_path='workload_aggregated_60s.csv', result_dir='results/prediction_baselines',
-                 model_path='models/best_model.h5'):
+                 model_path=None):
         self.data_path = data_path
-        self.model_path = Path(model_path)
+        self.model_path = Path("models/best_model.h5" if model_path is None else model_path)
+        self.model_required = model_path is not None
         self.result_dir = result_dir
         os.makedirs(result_dir, exist_ok=True)
         self.results = {}
@@ -478,6 +479,8 @@ class PredictionBaselineComparison:
         print("\n--- Evaluating Proposed Model (VMD-CNN-Attention-BiLSTM) ---")
         model_path = self.model_path
         if not model_path.is_file():
+            if self.model_required:
+                raise FileNotFoundError(f"Model file not found: {model_path}")
             print(f"  Model file not found: {model_path}")
             return
 
