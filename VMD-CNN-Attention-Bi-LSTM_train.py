@@ -168,8 +168,15 @@ def create_sequences(data, lookback, forecast_horizon):
     """
     创建时间序列数据集
     """
+    data = np.asarray(data)
+    if data.ndim < 1:
+        raise ValueError("Expected a workload sequence")
+    if lookback < 1 or forecast_horizon < 1:
+        raise ValueError("lookback and forecast_horizon must be positive")
+    if len(data) < lookback + forecast_horizon:
+        return np.empty((0, lookback, *data.shape[1:]), dtype=data.dtype), data[:0]
+
     X, y = [], []
-    
     for i in range(len(data) - lookback - forecast_horizon + 1):
         X.append(data[i:(i + lookback)])
         y.append(data[i + lookback + forecast_horizon - 1])
