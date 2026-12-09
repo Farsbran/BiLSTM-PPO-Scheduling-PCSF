@@ -64,7 +64,7 @@ class BaselineComparisonV3:
         
         # 1. Random Agent
         print("\n--- Random Agent ---")
-        random_agent = RandomAgentV3(env)
+        random_agent = RandomAgentV3(env, seed=self.evaluation_seed)
         self.results_group1['Random'] = self._evaluate_agent(random_agent, env, n_episodes)
         
         # 2. Greedy Agent (Energy-Aware)
