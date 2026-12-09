@@ -343,6 +343,10 @@ class PredictionBaselineComparison:
 
     def load_data(self):
         """加载用于深度学习和ARIMA的基础数据"""
+        if not 0 < self.test_split < 1:
+            raise ValueError("test_split must be between 0 and 1")
+        if self.lookback < 1 or self.forecast_horizon < 1:
+            raise ValueError("lookback and forecast_horizon must be positive")
         print("\n[Data] Loading and preprocessing dataset...")
         training = import_module("VMD-CNN-Attention-Bi-LSTM_train")
         config = training.Config()
