@@ -38,11 +38,13 @@ plt.rcParams['mathtext.fontset'] = 'stix'
 
 class BaselineComparisonV3:
     
-    def __init__(self, result_dir: str = "results/scheduling_results_v3", *, evaluation_seed: int | None = None):
+    def __init__(self, result_dir: str = "results/scheduling_results_v3", *, evaluation_seed: int | None = None,
+                 policy_dir: str | Path = "models"):
         self.result_dir = result_dir
         if evaluation_seed is not None and evaluation_seed < 0:
             raise ValueError("evaluation_seed must be non-negative")
         self.evaluation_seed = evaluation_seed
+        self.policy_dir = Path(policy_dir)
         os.makedirs(result_dir, exist_ok=True)
         # Store results separately for groups to visualize them separately
         self.results_group1 = {}
@@ -85,8 +87,8 @@ class BaselineComparisonV3:
         # 5. PPO Agent (With Prediction - Active)
         print("\n--- PPO Agent (With Prediction) ---")
         ppo_agent = SchedulerAgentV3(env, verbose=1)
-        model_path = "models/ppo_v3_with_pred"
-        if not os.path.exists(model_path + ".zip"):
+        model_path = self.policy_dir / "ppo_v3_with_pred.zip"
+        if not model_path.is_file():
             print(f"Training PPO (With Prediction) for {ppo_timesteps} timesteps...")
             ppo_agent.train(total_timesteps=ppo_timesteps, save_path=model_path)
         else:
@@ -115,8 +117,8 @@ class BaselineComparisonV3:
         else:
             print("\n--- PPO Agent (With Prediction) ---")
             ppo_pred = SchedulerAgentV3(env_with_pred, verbose=0)
-            model_path_pred = "models/ppo_v3_with_pred"
-            if not os.path.exists(model_path_pred + ".zip"):
+            model_path_pred = self.policy_dir / "ppo_v3_with_pred.zip"
+            if not model_path_pred.is_file():
                 print("Training PPO (With Predictor)...")
                 ppo_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_pred)
             else:
@@ -129,8 +131,8 @@ class BaselineComparisonV3:
         # 2. PPO Agent (Without Prediction - Reactive)
         print("\n--- PPO Agent (Without Prediction) ---")
         ppo_no_pred = SchedulerAgentV3(env_no_pred, verbose=1)
-        model_path_nopred = "models/ppo_v3_no_pred"
-        if not os.path.exists(model_path_nopred + ".zip"):
+        model_path_nopred = self.policy_dir / "ppo_v3_no_pred.zip"
+        if not model_path_nopred.is_file():
             print(f"Training PPO (Without Prediction) for {ppo_timesteps} timesteps...")
             ppo_no_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_nopred)
         else:
@@ -142,8 +144,8 @@ class BaselineComparisonV3:
         # 3. DQN Agent (Without Prediction - Reactive)
         print("\n--- DQN Agent (Without Prediction) ---")
         dqn_no_pred = DQNAgentV3(env_no_pred, verbose=1)
-        model_path_dqn = "models/dqn_v3_no_pred"
-        if not os.path.exists(model_path_dqn + ".zip"):
+        model_path_dqn = self.policy_dir / "dqn_v3_no_pred.zip"
+        if not model_path_dqn.is_file():
             print(f"Training DQN (Without Prediction) for {ppo_timesteps} timesteps...")
             dqn_no_pred.train(total_timesteps=ppo_timesteps, save_path=model_path_dqn)
         else:
@@ -646,7 +648,10 @@ def main(argv=None):
     parser.add_argument("--timesteps", type=int, help="Training budget for an uncached scheduling policy.")
     parser.add_argument("--result-dir", help="Directory for figures and metrics.")
     parser.add_argument("--evaluation-seed", type=int, help="Seed for task arrivals during scheduling evaluation.")
+    parser.add_argument("--policy-dir", help="Scheduling policy checkpoint directory.")
     args = parser.parse_args(argv)
+    if args.policy_dir is not None and args.experiment == "prediction":
+        parser.error("--policy-dir applies only to scheduling experiments")
     if args.evaluation_seed is not None:
         if args.experiment == "prediction":
             parser.error("--evaluation-seed applies only to scheduling experiments")
@@ -678,6 +683,8 @@ def main(argv=None):
     else:
         if args.evaluation_seed is not None:
             options["evaluation_seed"] = args.evaluation_seed
+        if args.policy_dir is not None:
+            options["policy_dir"] = args.policy_dir
         comparison = BaselineComparisonV3(**options)
         episodes = args.episodes if args.episodes is not None else 5
         timesteps = args.timesteps if args.timesteps is not None else 20000
