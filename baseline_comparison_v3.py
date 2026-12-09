@@ -412,6 +412,12 @@ class PredictionBaselineComparison:
         print(f"[{model_name}] RMSE: {rmse:.4f}, MAE: {mae:.4f}, MAPE: {mape:.2f}%")
         return y_pred
 
+    def run_persistence(self):
+        """Use the last observation available for each forecast target."""
+        history = np.concatenate((self.train_raw[-self.forecast_horizon:], self.test_raw))
+        self.predictions_persistence = history[:len(self.test_raw)]
+        self._calculate_metrics(self.test_raw, self.predictions_persistence, "Persistence")
+
     def run_arima(self):
         print("\n--- Training & Evaluating ARIMA ---")
         # ARIMA 通常不需要归一化, 我们直接使用 raw 数据
@@ -598,6 +604,7 @@ class PredictionBaselineComparison:
             (getattr(self, 'predictions_lstm', []), '3-LSTM', 'C1'),
             (getattr(self, 'predictions_bilstm', []), '4-BiLSTM', 'C2'),
             (getattr(self, 'predictions_proposed', []), '5-VMD-CNN-Att-BiLSTM', 'red'),
+            (getattr(self, 'predictions_persistence', []), '6-Persistence', 'C3'),
         ]
         test_size = len(self.test_raw)
         for values, label, color in series:
@@ -637,6 +644,7 @@ class PredictionBaselineComparison:
 
     def run_all(self):
         self.load_data()
+        self.run_persistence()
         self.run_arima()
         self.run_dl_baselines()
         self.run_proposed_model()
