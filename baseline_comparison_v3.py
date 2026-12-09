@@ -325,10 +325,13 @@ class PredictionBaselineComparison:
     预测基线对比实验: 比较 VMD-CNN-Attention-BiLSTM (所提模型) 与纯 LSTM, 纯 Bi-LSTM, ARIMA 的预测效果。
     """
     def __init__(self, data_path='workload_aggregated_60s.csv', result_dir='results/prediction_baselines',
-                 model_path=None):
+                 model_path=None, *, arima_order: tuple[int, int, int] = (5, 1, 0)):
         self.data_path = data_path
         self.model_path = Path("models/best_model.h5" if model_path is None else model_path)
         self.model_required = model_path is not None
+        if len(arima_order) != 3 or any(not isinstance(part, int) or part < 0 for part in arima_order):
+            raise ValueError("arima_order must contain three non-negative integers")
+        self.arima_order = arima_order
         self.result_dir = result_dir
         os.makedirs(result_dir, exist_ok=True)
         self.results = {}
@@ -432,7 +435,7 @@ class PredictionBaselineComparison:
         # 使用简化的批预测
         print("  Fitting ARIMA (this might take a moment)...")
         # 选择一个简单的 ARIMA 配置
-        model = ARIMA(self.train_raw, order=(5,1,0))
+        model = ARIMA(self.train_raw, order=self.arima_order)
         model_fit = model.fit()
         start = len(self.train_raw)
         end = start + len(self.test_raw) - 1
