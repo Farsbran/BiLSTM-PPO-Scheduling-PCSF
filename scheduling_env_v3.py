@@ -68,9 +68,15 @@ class SchedulingEnvV3(gym.Env):
         use_predictor: bool = True,
         predictor_model_path: str = None,
         predictor_scaler_path: str = None,
-        predictor_use_vmd: bool = True
+        predictor_use_vmd: bool = True,
+        *,
+        max_steps: Optional[int] = None,
     ):
         super().__init__()
+        if max_steps is None:
+            max_steps = Config.MAX_TIME_HORIZON
+        if max_steps < 1:
+            raise ValueError("max_steps must be at least 1")
         
         # 配置加载
         self.num_nodes = len(Config.NODE_CAPACITIES)
@@ -122,7 +128,7 @@ class SchedulingEnvV3(gym.Env):
         
         self.current_time = 0.0
         self.current_step = 0
-        self.max_steps = Config.MAX_TIME_HORIZON
+        self.max_steps = max_steps
         
         # 统计
         self.total_energy = 0.0
