@@ -221,6 +221,7 @@ class BaselineComparisonV3:
             'std_energy': np.std(energies),
             'mean_violations': np.mean(violations),
             'std_violations': np.std(violations),
+            'episodes_without_completions': completions.count(0),
             'mean_completed': np.mean(completions),
             'std_completed': np.std(completions),
             'action_stats': action_stats
@@ -253,6 +254,7 @@ class BaselineComparisonV3:
                 'Violations': res['mean_violations'],
                 'Violations Std': res.get('std_violations', np.nan),
                 'Completed': res.get('mean_completed', np.nan),
+                'Episodes Without Completions': res.get('episodes_without_completions', np.nan),
                 'Completed Std': res.get('std_completed', np.nan)
             }
             row.update(res['action_stats'])
@@ -724,3 +726,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
