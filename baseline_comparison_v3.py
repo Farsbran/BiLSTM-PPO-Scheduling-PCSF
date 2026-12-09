@@ -645,7 +645,13 @@ def main(argv=None):
     parser.add_argument("--episodes", type=int, help="Evaluation episodes per scheduling policy.")
     parser.add_argument("--timesteps", type=int, help="Training budget for an uncached scheduling policy.")
     parser.add_argument("--result-dir", help="Directory for figures and metrics.")
+    parser.add_argument("--evaluation-seed", type=int, help="Seed for task arrivals during scheduling evaluation.")
     args = parser.parse_args(argv)
+    if args.evaluation_seed is not None:
+        if args.experiment == "prediction":
+            parser.error("--evaluation-seed applies only to scheduling experiments")
+        if args.evaluation_seed < 0:
+            parser.error("--evaluation-seed must be non-negative")
     scheduling_options = {"--episodes": args.episodes, "--timesteps": args.timesteps}
     for flag, value in scheduling_options.items():
         if value is not None and value < 1:
@@ -670,6 +676,8 @@ def main(argv=None):
             options["model_path"] = args.model
         PredictionBaselineComparison(**options).run_all()
     else:
+        if args.evaluation_seed is not None:
+            options["evaluation_seed"] = args.evaluation_seed
         comparison = BaselineComparisonV3(**options)
         episodes = args.episodes if args.episodes is not None else 5
         timesteps = args.timesteps if args.timesteps is not None else 20000
@@ -683,3 +691,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
