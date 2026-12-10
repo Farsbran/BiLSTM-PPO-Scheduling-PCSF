@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Dict
 
 from scheduling_env_v3 import SchedulingEnvV3
-from scheduling_env_v3 import SchedulingEnvV3
 from scheduler_agent_v3 import SchedulerAgentV3, RandomAgentV3, GreedyAgentV3, LocalOnlyAgentV3, EdgeOnlyAgentV3, DQNAgentV3
 from config import Config
 
