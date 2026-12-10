@@ -23,4 +23,4 @@ python -X utf8 baseline_comparison_v3.py --experiment prediction
 python -X utf8 baseline_comparison_v3.py --experiment scheduling
 ```
 
-预测对比使用训练产物。调度对比会在缺少对应策略时训练策略。用 `--help` 查看数据、模型路径及实验参数。
+预测对比默认读取 `models/best_model.h5`，可用 `--model` 指定其他检查点。逐时间窗预测保存在 `results/prediction_baselines/prediction_timeseries.csv`。调度对比会在缺少对应策略时训练策略。用 `--help` 查看数据、模型路径及实验参数。
