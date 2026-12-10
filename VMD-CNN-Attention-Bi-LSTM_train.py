@@ -735,7 +735,10 @@ def main(config=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train the workload forecaster.")
     parser.add_argument("--data", default=Config.data_path, help="Workload CSV path.")
-    parser.add_argument("--epochs", type=int, default=Config.epochs)
+    parser.add_argument(
+        "--epochs", type=int, default=Config.epochs,
+        help="Maximum number of training epochs (default: %(default)s).",
+    )
     parser.add_argument("--seed", type=int, default=Config.random_seed, help="Random seed for training.")
     parser.add_argument("--model-dir", default=Config.model_save_path, help="Directory for model checkpoints.")
     parser.add_argument("--result-dir", default=Config.result_save_path, help="Directory for figures and metrics.")
