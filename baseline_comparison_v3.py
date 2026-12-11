@@ -670,7 +670,7 @@ def main(argv=None):
     parser.add_argument("--data", help="Workload CSV for the prediction comparison.")
     parser.add_argument("--model", help="Keras checkpoint for the prediction comparison.")
     parser.add_argument("--episodes", type=int, help="Evaluation episodes per scheduling policy (default: 5).")
-    parser.add_argument("--timesteps", type=int, help="Training budget for an uncached scheduling policy.")
+    parser.add_argument("--timesteps", type=int, help="Environment steps for training an uncached scheduling policy (default: 20000).")
     parser.add_argument("--result-dir", help="Directory for figures and metrics.")
     parser.add_argument("--evaluation-seed", type=int, help="Seed for task arrivals during scheduling evaluation.")
     parser.add_argument("--policy-dir", help="Scheduling policy checkpoint directory.")
