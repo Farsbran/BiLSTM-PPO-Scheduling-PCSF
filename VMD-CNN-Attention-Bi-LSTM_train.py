@@ -734,7 +734,7 @@ def main(config=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train the workload forecaster.")
-    parser.add_argument("--data", default=Config.data_path, help="Workload CSV path.")
+    parser.add_argument("--data", default=Config.data_path, help="Workload CSV path (default: %(default)s).")
     parser.add_argument(
         "--epochs", type=int, default=Config.epochs,
         help="Maximum number of training epochs (default: %(default)s).",
