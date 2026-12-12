@@ -23,4 +23,4 @@ python -X utf8 baseline_comparison_v3.py --experiment prediction
 python -X utf8 baseline_comparison_v3.py --experiment scheduling
 ```
 
-预测对比默认读取 `models/best_model.h5`，可用 `--model` 指定其他检查点。逐时间窗预测保存在 `results/prediction_baselines/prediction_timeseries.csv`，各模型的汇总指标保存在同目录的 `prediction_metrics.csv`。调度对比会在缺少对应策略时训练策略。可用 `--experiment group1` 或 `--experiment group2` 单独运行一组。用 `--help` 查看数据、模型路径及实验参数。
+预测对比默认读取 `models/best_model.h5`，可用 `--model` 指定其他检查点。逐时间窗预测保存在 `results/prediction_baselines/prediction_timeseries.csv`，各模型的汇总指标保存在同目录的 `prediction_metrics.csv`。调度对比会在缺少对应策略时训练策略。可用 `--experiment group1` 或 `--experiment group2` 单独运行一组。调度汇总默认保存在 `results/scheduling_results_v3/`，每组生成 `group1_results` 或 `group2_results` 对应的 CSV 和 JSON 文件。用 `--help` 查看数据、模型路径及实验参数。
