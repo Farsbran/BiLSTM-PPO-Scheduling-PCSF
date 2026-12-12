@@ -672,7 +672,7 @@ def main(argv=None):
     parser.add_argument("--episodes", type=int, help="Evaluation episodes per scheduling policy (default: 5).")
     parser.add_argument("--timesteps", type=int, help="Environment steps for training an uncached scheduling policy (default: 20000).")
     parser.add_argument("--result-dir", help="Directory for figures and metrics.")
-    parser.add_argument("--evaluation-seed", type=int, help="Seed for task arrivals during scheduling evaluation.")
+    parser.add_argument("--evaluation-seed", type=int, help="Non-negative base seed for scheduling task arrivals; episode i uses seed + i (default: unseeded).")
     parser.add_argument("--policy-dir", help="Directory for scheduling policy checkpoints (default: models).")
     parser.add_argument("--no-progress", action="store_true", help="Disable scheduling training progress bars.")
     args = parser.parse_args(argv)
