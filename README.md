@@ -12,7 +12,7 @@ python make_demo_data.py
 python -X utf8 VMD-CNN-Attention-Bi-LSTM_train.py --epochs 1
 ```
 
-示例脚本生成 800 个一分钟间隔的合成数据点。若目标 CSV 已存在，脚本会退出并保留原文件。训练将模型及归一化器写入 `models/`，并将评估指标和图表写入 `results/`。去掉 `--epochs 1` 可使用默认训练轮数。
+示例脚本以固定种子 42 生成 800 个一分钟间隔的合成数据点，便于重复获得相同的示例 CSV。若目标 CSV 已存在，脚本会退出并保留原文件。训练将模型及归一化器写入 `models/`，并将评估指标和图表写入 `results/`。去掉 `--epochs 1` 可使用默认训练轮数。
 
 使用自有数据时，通过 `--data` 指定 CSV。数据需要包含用于排序的 `time_window` 列及数值型 `normalized_workload` 列。默认 VMD 配置需要至少 500 个训练数据点作为缓冲，并需要足够的测试数据点生成预测序列。
 
