@@ -741,7 +741,7 @@ if __name__ == "__main__":
     )
     parser.add_argument("--seed", type=int, default=Config.random_seed, help="Random seed for training (default: %(default)s).")
     parser.add_argument("--model-dir", default=Config.model_save_path, help="Directory for model checkpoints and the fitted scaler (default: %(default)s).")
-    parser.add_argument("--result-dir", default=Config.result_save_path, help="Directory for figures and metrics.")
+    parser.add_argument("--result-dir", default=Config.result_save_path, help="Directory for training figures and metrics (default: %(default)s).")
     args = parser.parse_args()
     if args.epochs < 1:
         parser.error("--epochs must be at least 1")
