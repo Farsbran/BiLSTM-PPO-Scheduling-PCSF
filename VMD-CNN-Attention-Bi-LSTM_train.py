@@ -739,7 +739,7 @@ if __name__ == "__main__":
         "--epochs", type=int, default=Config.epochs,
         help="Maximum number of training epochs (default: %(default)s).",
     )
-    parser.add_argument("--seed", type=int, default=Config.random_seed, help="Random seed for training.")
+    parser.add_argument("--seed", type=int, default=Config.random_seed, help="Random seed for training (default: %(default)s).")
     parser.add_argument("--model-dir", default=Config.model_save_path, help="Directory for model checkpoints and the fitted scaler (default: %(default)s).")
     parser.add_argument("--result-dir", default=Config.result_save_path, help="Directory for figures and metrics.")
     args = parser.parse_args()
