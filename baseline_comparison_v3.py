@@ -674,7 +674,7 @@ def main(argv=None):
     parser.add_argument("--result-dir", help="Directory for figures and metrics.")
     parser.add_argument("--evaluation-seed", type=int, help="Non-negative base seed for scheduling task arrivals; episode i uses seed + i (default: unseeded).")
     parser.add_argument("--policy-dir", help="Directory for scheduling policy checkpoints (default: models).")
-    parser.add_argument("--no-progress", action="store_true", help="Disable scheduling training progress bars.")
+    parser.add_argument("--no-progress", action="store_true", help="Disable training progress bars (scheduling experiments only).")
     args = parser.parse_args(argv)
     if args.no_progress and args.experiment == "prediction":
         parser.error("--no-progress applies only to scheduling experiments")
