@@ -671,7 +671,7 @@ def main(argv=None):
     parser.add_argument("--model", help="Keras checkpoint for the prediction comparison (default: models/best_model.h5).")
     parser.add_argument("--episodes", type=int, help="Evaluation episodes per scheduling policy (default: 5).")
     parser.add_argument("--timesteps", type=int, help="Environment steps for training an uncached scheduling policy (default: 20000).")
-    parser.add_argument("--result-dir", help="Directory for figures and metrics.")
+    parser.add_argument("--result-dir", help="Directory for figures and metrics (default: results/prediction_baselines for prediction, results/scheduling_results_v3 for scheduling).")
     parser.add_argument("--evaluation-seed", type=int, help="Non-negative base seed for scheduling task arrivals; episode i uses seed + i (default: unseeded).")
     parser.add_argument("--policy-dir", help="Directory for scheduling policy checkpoints (default: models).")
     parser.add_argument("--no-progress", action="store_true", help="Disable training progress bars (scheduling experiments only).")
