@@ -665,7 +665,7 @@ def main(argv=None):
         "--experiment",
         choices=("scheduling", "group1", "group2", "prediction"),
         default="scheduling",
-        help="Comparison to run (default: both scheduling groups).",
+        help="Comparison to run (default: scheduling, which runs both scheduling groups).",
     )
     parser.add_argument("--data", help="Workload CSV for the prediction comparison (default: workload_aggregated_60s.csv).")
     parser.add_argument("--model", help="Keras checkpoint for the prediction comparison (default: models/best_model.h5).")
