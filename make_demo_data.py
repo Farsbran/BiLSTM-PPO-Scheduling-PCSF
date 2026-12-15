@@ -13,7 +13,7 @@ def main() -> None:
         with target.open("x", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream)
             # Window labels are elapsed seconds at one-minute intervals.
-            writer.writerow(("time_window", "normalized_workload"))
+            writer.writerow(("time_window", "normalized_workload"))  # values remain in the normalized workload scale
             for minute in range(800):
                 workload = (
                     0.50
