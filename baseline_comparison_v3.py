@@ -614,6 +614,7 @@ class PredictionBaselineComparison:
         ]
         test_size = len(self.test_raw)
         windows = getattr(self, "test_windows", np.arange(test_size))
+        # Keep all test windows, leaving blanks where a model has no forecast.
         forecasts = pd.DataFrame({"time_window": windows})
         for values, label, color in series:
             if not len(values):
