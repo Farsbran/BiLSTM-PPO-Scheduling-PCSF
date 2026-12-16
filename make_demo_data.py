@@ -9,6 +9,7 @@ from pathlib import Path
 def main() -> None:
     target = Path("workload_aggregated_60s.csv")
     rng = random.Random(42)
+    # Exclusive creation preserves any workload CSV already at this path.
     try:
         with target.open("x", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream)
