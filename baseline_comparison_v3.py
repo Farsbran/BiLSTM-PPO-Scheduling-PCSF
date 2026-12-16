@@ -418,6 +418,7 @@ class PredictionBaselineComparison:
         return y_pred
 
     def run_persistence(self):
+        """Forecast with the observed workload one forecast horizon earlier."""
         """Use the last observation available for each forecast target."""
         history = np.concatenate((self.train_raw[-self.forecast_horizon:], self.test_raw))
         self.predictions_persistence = history[:len(self.test_raw)]
