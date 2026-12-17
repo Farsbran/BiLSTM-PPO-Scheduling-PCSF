@@ -443,6 +443,7 @@ class SchedulingEnvV3(gym.Env):
         return np.array(state, dtype=np.float32)
 
     def _get_info(self):
+        """Report elapsed time, cumulative episode counters, and queued work."""
         return {
             'time': self.current_time,
             'completed': self.completed_count,
