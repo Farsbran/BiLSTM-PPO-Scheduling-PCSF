@@ -190,6 +190,7 @@ class WorkloadPredictor:
         return u[:, :sample_count]
     
     def _required_history(self) -> int:
+        """Count lookback samples and any additional VMD buffer samples."""
         return self.lookback + (self.vmd_buffer_size if self.use_vmd else 0)
 
     def update_history(self, new_workload: float, trim: bool = True):
