@@ -265,7 +265,7 @@ class WorkloadPredictor:
     
     def get_buffer_status(self) -> dict:
         """
-        获取缓冲区状态
+        获取缓冲区状态，包括历史样本数及是否达到预测所需的样本数。
         
         Returns:
             status: 缓冲区状态字典
