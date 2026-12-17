@@ -69,6 +69,8 @@ class SchedulerAgentV3:
         return action
 
 class RandomAgentV3:
+    """Sample uniformly among legal actions using the supplied seed when set."""
+
     def __init__(self, env, seed: Optional[int] = None):
         self.env = env
         self.rng = np.random.default_rng(seed) if seed is not None else np.random
