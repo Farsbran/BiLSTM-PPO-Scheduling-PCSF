@@ -455,6 +455,7 @@ class SchedulingEnvV3(gym.Env):
         }
     
     def _getActionMask(self):
+        """Return one flag per action, with 1 marking a legal action."""
         mask = np.ones(13, dtype=np.int8)
         
         has_pending = (self.pending_task is not None) or (len(self.wait_queue) > 0)
