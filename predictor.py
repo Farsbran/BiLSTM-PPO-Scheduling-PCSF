@@ -258,7 +258,7 @@ class WorkloadPredictor:
         return value
     
     def reset(self):
-        """重置预测器状态"""
+        """清空历史负载和 IMF 缓冲区。"""
         self.history_buffer = []
         self.imf_buffer = None
         print("[OK] Predictor reset")
