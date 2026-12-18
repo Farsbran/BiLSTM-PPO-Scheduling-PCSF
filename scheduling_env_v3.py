@@ -442,6 +442,7 @@ class SchedulingEnvV3(gym.Env):
         # [24] Time Progress
         state.append(self.current_step / self.max_steps)
         
+        # Return the observation in the dtype declared by the observation space.
         return np.array(state, dtype=np.float32)
 
     def _get_info(self):
