@@ -40,6 +40,7 @@ class Task:
         self.deadline = base_time * (1.0 + (1.0 - urgency) * 2.0)
 
     def process(self, compute_power: float, time_step: float) -> float:
+        # Return the workload processed during this simulation step.
         """处理任务"""
         work_done = min(compute_power * time_step, self.remaining_workload)
         self.remaining_workload -= work_done
