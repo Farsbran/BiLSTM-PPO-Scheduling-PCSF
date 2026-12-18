@@ -17,6 +17,7 @@ from scheduling_env_v3 import SchedulingEnvV3
 from config import Config
 
 def mask_fn(env: gym.Env) -> np.ndarray:
+    """Expose the environment's legal actions to ActionMasker."""
     return env._getActionMask()
 
 class SchedulerAgentV3:
