@@ -140,6 +140,7 @@ class SchedulingEnvV3(gym.Env):
         self.workload_history = []
 
     def reset(self, seed: Optional[int] = None, options: Optional[dict] = None):
+        # Gymnasium reset returns the initial observation and info dictionary.
         """Reset the episode, optionally supplying workload history via options["history_data"]."""
         super().reset(seed=seed)
         
