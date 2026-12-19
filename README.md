@@ -18,6 +18,8 @@ python -X utf8 VMD-CNN-Attention-Bi-LSTM_train.py --epochs 1
 
 ## 对比实验
 
+预测和调度对比均通过 [baseline_comparison_v3.py](baseline_comparison_v3.py) 运行。
+
 负载预测器的实现见 [predictor.py](predictor.py)。
 
 调度环境和策略实现分别见 [scheduling_env_v3.py](scheduling_env_v3.py) 和 [scheduler_agent_v3.py](scheduler_agent_v3.py)。
