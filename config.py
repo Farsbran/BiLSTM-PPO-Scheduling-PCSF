@@ -10,6 +10,7 @@ class Config:
     """框架配置类"""
     
     # ========== 路径配置 ==========
+    # Resolve default paths relative to this module so they are independent of the working directory.
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
     MODEL_DIR = os.path.join(BASE_DIR, 'models')
     RESULT_DIR = os.path.join(BASE_DIR, 'results')
