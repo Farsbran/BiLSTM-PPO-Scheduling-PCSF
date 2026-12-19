@@ -4,7 +4,7 @@
 
 ## 安装和运行示例
 
-在仓库根目录使用 Python 3.13。建议在虚拟环境中安装依赖。
+在仓库根目录使用 Python 3.13。建议在虚拟环境中安装 [requirements.txt](requirements.txt) 中列出的依赖。
 
 ```sh
 python -m pip install -r requirements.txt
