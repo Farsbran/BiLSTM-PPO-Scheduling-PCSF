@@ -48,7 +48,7 @@ class SchedulerAgentV3:
             max_grad_norm=Config.MAX_GRAD_NORM,
             verbose=verbose,
             device=Config.DEVICE,
-            # 自定义网络结构: shared layers -> separate pi/vf
+            # The policy and value networks each use hidden layers of size 256 and 128.
             policy_kwargs=dict(net_arch=dict(pi=[256, 128], vf=[256, 128]))
         )
         
