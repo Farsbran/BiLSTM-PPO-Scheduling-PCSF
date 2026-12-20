@@ -35,7 +35,7 @@ class Config:
     VMD_TOL = 1e-7
     
     # 时间窗口
-    LOOKBACK = 20
+    LOOKBACK = 20  # Number of historical workload samples per model input.
     FORECAST_HORIZON = 1
     VMD_BUFFER_SIZE = 500
     
