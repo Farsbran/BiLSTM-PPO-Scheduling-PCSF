@@ -669,7 +669,7 @@ def main(argv=None):
         default="scheduling",
         help="Comparison to run (default: scheduling, which runs both scheduling groups).",
     )
-    parser.add_argument("--data", help="Workload CSV for the prediction comparison (default: workload_aggregated_60s.csv).")
+    parser.add_argument("--data", help="Workload CSV used only with --experiment prediction (default: workload_aggregated_60s.csv).")
     parser.add_argument("--model", help="Keras checkpoint for the prediction comparison (default: models/best_model.h5).")
     parser.add_argument("--episodes", type=int, help="Positive number of evaluation episodes per scheduling policy (default: 5).")
     parser.add_argument("--timesteps", type=int, help="Positive number of environment steps for training an uncached scheduling policy (default: 20000).")
