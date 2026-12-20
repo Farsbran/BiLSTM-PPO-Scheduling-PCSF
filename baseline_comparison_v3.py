@@ -329,7 +329,7 @@ class PredictionBaselineComparison:
         self.model_path = Path("models/best_model.h5" if model_path is None else model_path)
         self.model_required = model_path is not None
         if len(arima_order) != 3 or any(not isinstance(part, int) or part < 0 for part in arima_order):
-            raise ValueError("arima_order must contain three non-negative integers")
+            raise ValueError("arima_order must contain three non-negative integers (p, d, q)")
         self.arima_order = arima_order
         self.result_dir = result_dir
         os.makedirs(result_dir, exist_ok=True)
