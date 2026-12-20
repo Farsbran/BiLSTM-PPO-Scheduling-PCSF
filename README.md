@@ -29,6 +29,6 @@ python -X utf8 baseline_comparison_v3.py --experiment prediction
 python -X utf8 baseline_comparison_v3.py --experiment scheduling
 ```
 
-预测对比默认读取 `models/best_model.h5`，请先准备训练生成的检查点，可用 `--model` 指定其他检查点，用 `--data` 指定预测对比的输入 CSV。逐时间窗预测保存在 `results/prediction_baselines/prediction_timeseries.csv`，各模型的汇总指标保存在同目录的 `prediction_metrics.csv`，对比图表以 SVG 文件写入该目录。
+预测对比默认读取 `models/best_model.h5`，请先准备训练生成的检查点，可用 `--model` 指定其他检查点，用 `--data` 指定预测对比的输入 CSV。逐时间窗预测保存在 `results/prediction_baselines/prediction_timeseries.csv`，某个模型未覆盖的时间窗在该模型列中留空。各模型的汇总指标保存在同目录的 `prediction_metrics.csv`，对比图表以 SVG 文件写入该目录。
 
 调度对比会在缺少对应策略时训练策略，已有检查点会被复用。可用 `--experiment group1` 或 `--experiment group2` 单独运行一组。 `--episodes` 控制每个策略的评估回合数，默认值为 5。调度汇总默认保存在 `results/scheduling_results_v3/`，每组生成 `group1_results` 或 `group2_results` 对应的 CSV 和 JSON 文件。可用 `--policy-dir` 指定调度策略检查点的读写目录，默认是 `models/`。可用 `--evaluation-seed` 设置调度评估的任务到达随机种子。调度实验支持 `--no-progress` 关闭训练进度条，适用于日志输出场景。可用 `--result-dir` 指定对比实验的结果目录。用 `--help` 查看数据、模型路径及实验参数。
