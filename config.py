@@ -36,7 +36,7 @@ class Config:
     
     # 时间窗口
     LOOKBACK = 20  # Number of historical workload samples per model input.
-    FORECAST_HORIZON = 1
+    FORECAST_HORIZON = 1  # Number of workload windows ahead to predict.
     VMD_BUFFER_SIZE = 500
     
     # ========== 调度环境配置 ==========
