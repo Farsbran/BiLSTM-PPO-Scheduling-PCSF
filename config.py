@@ -88,7 +88,7 @@ class Config:
     CLIP_RANGE = 0.2  # PPO policy probability-ratio clipping range.
     ENT_COEF = 0.05  # 增加熵系数，鼓励探索
     VF_COEF = 0.5  # Value loss weight in the PPO objective.
-    MAX_GRAD_NORM = 0.5
+    MAX_GRAD_NORM = 0.5  # Maximum gradient norm used for clipping.
     
     # 训练参数
     TOTAL_TIMESTEPS = 50000  # 增加训练步数
