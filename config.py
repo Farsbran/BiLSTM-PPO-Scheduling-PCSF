@@ -82,7 +82,7 @@ class Config:
     LEARNING_RATE = 3e-4
     N_STEPS = 2048  # Rollout steps collected per environment before a PPO update.
     BATCH_SIZE = 64  # Minibatch size for PPO updates.
-    N_EPOCHS = 10
+    N_EPOCHS = 10  # Optimization passes over each PPO rollout.
     GAMMA = 0.99
     GAE_LAMBDA = 0.95  # Generalized advantage estimation decay.
     CLIP_RANGE = 0.2  # PPO policy probability-ratio clipping range.
