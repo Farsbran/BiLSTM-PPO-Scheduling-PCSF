@@ -80,7 +80,7 @@ class Config:
     # ========== DRL代理配置 ==========
     # PPO参数
     LEARNING_RATE = 3e-4
-    N_STEPS = 2048
+    N_STEPS = 2048  # Rollout steps collected per environment before a PPO update.
     BATCH_SIZE = 64
     N_EPOCHS = 10
     GAMMA = 0.99
