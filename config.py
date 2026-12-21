@@ -85,7 +85,7 @@ class Config:
     N_EPOCHS = 10
     GAMMA = 0.99
     GAE_LAMBDA = 0.95  # Generalized advantage estimation decay.
-    CLIP_RANGE = 0.2
+    CLIP_RANGE = 0.2  # PPO policy probability-ratio clipping range.
     ENT_COEF = 0.05  # 增加熵系数，鼓励探索
     VF_COEF = 0.5
     MAX_GRAD_NORM = 0.5
