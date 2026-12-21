@@ -81,7 +81,7 @@ class Config:
     # PPO参数
     LEARNING_RATE = 3e-4
     N_STEPS = 2048  # Rollout steps collected per environment before a PPO update.
-    BATCH_SIZE = 64
+    BATCH_SIZE = 64  # Minibatch size for PPO updates.
     N_EPOCHS = 10
     GAMMA = 0.99
     GAE_LAMBDA = 0.95  # Generalized advantage estimation decay.
