@@ -28,7 +28,7 @@ class Config:
     # ========== 预测模块配置 ==========
     # VMD参数
     VMD_ALPHA = 2000  # Bandwidth penalty for the decomposed modes.
-    VMD_TAU = 0
+    VMD_TAU = 0  # Dual ascent step size used by VMD.
     VMD_K = 5
     VMD_DC = 0
     VMD_INIT = 1
