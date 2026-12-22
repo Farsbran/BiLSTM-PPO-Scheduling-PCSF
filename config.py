@@ -31,7 +31,7 @@ class Config:
     VMD_TAU = 0  # Dual ascent step size used by VMD.
     VMD_K = 5  # Number of modes produced by VMD.
     VMD_DC = 0  # Set to 1 to keep the first mode centered at zero frequency.
-    VMD_INIT = 1
+    VMD_INIT = 1  # Initialize mode center frequencies uniformly.
     VMD_TOL = 1e-7
     
     # 时间窗口
