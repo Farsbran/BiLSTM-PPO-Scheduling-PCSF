@@ -32,7 +32,7 @@ class Config:
     VMD_K = 5  # Number of modes produced by VMD.
     VMD_DC = 0  # Set to 1 to keep the first mode centered at zero frequency.
     VMD_INIT = 1  # Initialize mode center frequencies uniformly.
-    VMD_TOL = 1e-7
+    VMD_TOL = 1e-7  # Convergence tolerance for the VMD iterations.
     
     # 时间窗口
     LOOKBACK = 20  # Number of historical workload samples per model input.
