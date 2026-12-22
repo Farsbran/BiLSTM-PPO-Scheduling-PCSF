@@ -83,7 +83,7 @@ class Config:
     N_STEPS = 2048  # Rollout steps collected per environment before a PPO update.
     BATCH_SIZE = 64  # Minibatch size for PPO updates.
     N_EPOCHS = 10  # Optimization passes over each PPO rollout.
-    GAMMA = 0.99
+    GAMMA = 0.99  # Discount factor for future PPO rewards.
     GAE_LAMBDA = 0.95  # Generalized advantage estimation decay.
     CLIP_RANGE = 0.2  # PPO policy probability-ratio clipping range.
     ENT_COEF = 0.05  # 增加熵系数，鼓励探索
