@@ -29,7 +29,7 @@ class Config:
     # VMD参数
     VMD_ALPHA = 2000  # Bandwidth penalty for the decomposed modes.
     VMD_TAU = 0  # Dual ascent step size used by VMD.
-    VMD_K = 5
+    VMD_K = 5  # Number of modes produced by VMD.
     VMD_DC = 0
     VMD_INIT = 1
     VMD_TOL = 1e-7
