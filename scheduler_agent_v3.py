@@ -65,7 +65,7 @@ class SchedulerAgentV3:
             print(f"Model saved to {save_path}")
             
     def predict(self, state, deterministic=True):
-        # 获取掩码
+        # Pass the current legal-action mask to the PPO policy.
         mask = self.env._getActionMask()
         action, _ = self.model.predict(state, action_masks=mask, deterministic=deterministic)
         return action
