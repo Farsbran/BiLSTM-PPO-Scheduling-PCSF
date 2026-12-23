@@ -474,6 +474,7 @@ class SchedulingEnvV3(gym.Env):
             task.assigned_node for task in migratable_tasks
             if task.assigned_node in (1, 2, 3) and task.progress > 0.7
         }
+        # A migration target needs an eligible task already on another node.
         for node in range(self.num_nodes):
             mask[4 + node] = any(task.assigned_node != node for task in migratable_tasks)
             mask[8 + node] = any(source != node for source in reload_sources)
