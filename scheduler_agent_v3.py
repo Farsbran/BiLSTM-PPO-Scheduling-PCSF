@@ -232,7 +232,7 @@ class DQNAgentV3:
 
     def predict(self, state, deterministic=True):
         """
-        在评估时手动结合动作掩码选择 Q 值最大的合法动作
+        在评估时选择 Q 值最大的合法动作。deterministic 参数用于兼容其他代理的调用接口。
         """
         mask = self.env._getActionMask()
         
