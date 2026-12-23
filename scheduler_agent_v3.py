@@ -183,7 +183,7 @@ class EdgeOnlyAgentV3:
             if len(valid_edges) == 1:
                 return valid_edges[0]
             else:
-                # 两人都可用，选负载较轻的
+                # Prefer the lower-load node, with Node 1 winning ties.
                 load1 = self.env._get_node_load(1)
                 load2 = self.env._get_node_load(2)
                 return 1 if load1 <= load2 else 2
