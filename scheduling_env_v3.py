@@ -498,8 +498,7 @@ class SchedulingEnvV3(gym.Env):
         # --- Fallback Safety Mechanism ---
         # gym wrappers (and heuristics) crash if np.where(mask > 0)[0] is empty.
         if np.sum(mask) == 0:
-            # If nothing else is valid (no pending, no migratable, wait queue full/disabled)
-            # Force at least one valid action (e.g. random node assignment) to allow episode to continue
+            # Keep assignment indices selectable so the episode can advance.
             mask[0:4] = 1
                 
         return mask
