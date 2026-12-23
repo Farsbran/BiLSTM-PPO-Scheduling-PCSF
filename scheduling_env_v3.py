@@ -268,6 +268,7 @@ class SchedulingEnvV3(gym.Env):
                      self.predictor.update_history(self.pending_task.workload)
 
         # === 4. 状态与终止 ===
+        # Reaching the configured step limit ends the episode.
         terminated = self.current_step >= self.max_steps
         truncated = False
         
