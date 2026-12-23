@@ -53,6 +53,7 @@ class SchedulerAgentV3:
         )
         
     def train(self, total_timesteps: int = Config.TOTAL_TIMESTEPS, save_path: str = "models/ppo_v3", *, progress_bar: bool = True):
+        """Train PPO for the requested budget and save when a path is supplied."""
         if total_timesteps < 1:
             raise ValueError("total_timesteps must be at least 1")
         print(f"Training for {total_timesteps} timesteps...")
