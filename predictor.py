@@ -212,7 +212,7 @@ class WorkloadPredictor:
     
     def predict_next_workload(self, current_workload: Optional[float] = None) -> float:
         """
-        预测下一个时间窗的负载
+        预测下一个时间窗的负载。历史样本数不足时抛出 ValueError。
         
         Args:
             current_workload: 当前时间窗的负载（可选，用于更新历史）
