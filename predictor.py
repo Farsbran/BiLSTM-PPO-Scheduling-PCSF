@@ -187,6 +187,7 @@ class WorkloadPredictor:
             self.vmd_init,
             self.vmd_tol
         )
+        # Remove the padded step so each mode matches the original series length.
         return u[:, :sample_count]
     
     def _required_history(self) -> int:
