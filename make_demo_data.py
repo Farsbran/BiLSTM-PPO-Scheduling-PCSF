@@ -16,6 +16,7 @@ def main() -> None:
             # Window labels are elapsed seconds at one-minute intervals.
             writer.writerow(("time_window", "normalized_workload"))  # values remain in the normalized workload scale
             for minute in range(800):
+                # Combine 90-minute and 25-minute cycles with uniform noise.
                 workload = (
                     0.50
                     + 0.20 * math.sin(math.tau * minute / 90)
