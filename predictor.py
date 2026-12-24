@@ -92,7 +92,7 @@ class WorkloadPredictor:
         
         Args:
             model_path: 预训练模型路径
-            scaler_path: 归一化器路径
+            scaler_path: 与预训练模型对应的归一化器路径
             vmd_alpha: VMD惩罚因子
             vmd_tau: VMD噪声容忍度
             vmd_K: VMD分解模态数
