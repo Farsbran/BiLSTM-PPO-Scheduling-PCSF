@@ -54,7 +54,7 @@ class AttentionLayer(layers.Layer):
         attention_weights = tf.nn.softmax(ait, axis=1)
         attention_weights = tf.expand_dims(attention_weights, -1)
         
-        # 加权求和
+        # Pool the time axis into one feature vector per sample.
         weighted_input = x * attention_weights
         output = tf.reduce_sum(weighted_input, axis=1)
         
