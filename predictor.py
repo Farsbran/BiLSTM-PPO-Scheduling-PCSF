@@ -50,7 +50,7 @@ class AttentionLayer(layers.Layer):
         uit = tf.tanh(tf.tensordot(x, self.W, axes=1) + self.b)
         ait = tf.tensordot(uit, self.u, axes=1)
         
-        # Softmax归一化
+        # Normalize attention scores across time steps.
         attention_weights = tf.nn.softmax(ait, axis=1)
         attention_weights = tf.expand_dims(attention_weights, -1)
         
