@@ -427,7 +427,6 @@ class PredictionBaselineComparison:
         print("\n--- Training & Evaluating ARIMA ---")
         # ARIMA 通常不需要归一化, 我们直接使用 raw 数据
         # 这里为了简化，我们仅对测试集进行预测
-        history = list(self.train_raw)
         predictions = []
         
         # 为了加快速度，我们可以一次性预测，或者仅评估测试集的前N个，这里评估全部可能会慢
