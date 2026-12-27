@@ -228,7 +228,7 @@ def prepare_sequences_and_normalize(train_imfs, test_imfs, train_raw, test_raw, 
     train_imfs_T = train_imfs.T
     test_imfs_T = test_imfs.T
     
-    # 2. 归一化 (关键：只在训练集上 Fit)
+    # 在训练段拟合归一化器，此时还未从训练段划出验证集。
     scaler = MinMaxScaler(feature_range=(0, 1))
     train_imfs_scaled = scaler.fit_transform(train_imfs_T)
     test_imfs_scaled = scaler.transform(test_imfs_T) # 使用训练集的参数转换测试集
