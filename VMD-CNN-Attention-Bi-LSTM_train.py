@@ -126,6 +126,7 @@ def process_vmd_secure(df, config):
     full_data = df[config.target_column].values
     split_idx = int(len(full_data) * (1 - config.test_split))
     
+    # Hold out the latest observations for test evaluation.
     train_raw = full_data[:split_idx]
     test_raw = full_data[split_idx:]
     
