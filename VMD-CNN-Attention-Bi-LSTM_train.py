@@ -430,7 +430,7 @@ def train_model(model, X_train, y_train, X_val, y_val, config):
     
     # 回调函数
     callbacks = [
-        # 模型检查点
+        # 保存验证集损失最低的检查点。
         keras.callbacks.ModelCheckpoint(
             filepath=f'{config.model_save_path}/best_model.h5',
             monitor='val_loss',
