@@ -689,8 +689,7 @@ def main(config=None):
     )
     
     # 4. 从 X_train_full 中再次划分出 验证集 (Validation Set)
-    # 注意：这里不需要 shuffle=False 的严格时间切分，因为我们已经处理好了序列
-    # 但为了可视化方便，通常还是保持 shuffle=False
+    # 保留窗口的时间顺序，将训练段末尾的窗口划给验证集。
     val_split_ratio = config.validation_split / (1 - config.test_split) # 调整比例
     if int(np.ceil(len(X_train_full) * val_split_ratio)) >= len(X_train_full):
         raise ValueError("The validation split leaves no training windows")
