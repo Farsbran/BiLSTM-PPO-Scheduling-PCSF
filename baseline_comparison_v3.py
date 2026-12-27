@@ -403,7 +403,7 @@ class PredictionBaselineComparison:
         mse = mean_squared_error(targets, estimates)
         rmse = np.sqrt(mse)
         mae = mean_absolute_error(targets, estimates)
-        # 避免除零
+        # MAPE excludes zero targets and is undefined if every target is zero.
         mask = targets != 0
         mape = float("nan")
         if mask.any():
