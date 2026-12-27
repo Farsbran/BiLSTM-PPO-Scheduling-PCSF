@@ -175,6 +175,7 @@ def create_sequences(data, lookback, forecast_horizon):
         raise ValueError("Expected a workload sequence")
     if lookback < 1 or forecast_horizon < 1:
         raise ValueError("lookback and forecast_horizon must be positive")
+    # Preserve feature dimensions even when no full window fits.
     if len(data) < lookback + forecast_horizon:
         return np.empty((0, lookback, *data.shape[1:]), dtype=data.dtype), data[:0]
 
