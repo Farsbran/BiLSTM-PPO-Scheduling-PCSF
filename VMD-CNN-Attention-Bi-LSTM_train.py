@@ -168,7 +168,7 @@ def process_vmd_secure(df, config):
 # ========== 创建时间序列数据集 ==========
 def create_sequences(data, lookback, forecast_horizon):
     """
-    创建时间序列数据集
+    创建历史窗口及其结束后第 forecast_horizon 步的预测目标。
     """
     data = np.asarray(data)
     if data.ndim < 1:
