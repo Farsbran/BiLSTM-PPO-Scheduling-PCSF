@@ -438,7 +438,7 @@ def train_model(model, X_train, y_train, X_val, y_val, config):
             mode='min',
             verbose=1
         ),
-        # 早停
+        # 早停后恢复验证集损失最低的权重。
         keras.callbacks.EarlyStopping(
             monitor='val_loss',
             patience=20,
