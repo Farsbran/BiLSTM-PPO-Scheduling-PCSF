@@ -204,7 +204,7 @@ class BaselineComparisonV3:
             # info在最后一步包含了该episode的累计信息? 
             # scheduling_env_v3 step info主要是当前步的
             # 我们需要env内部的统计
-            times.append(env.current_time / max(1, env.completed_count)) # Avg time per task
+            times.append(env.current_time / max(1, env.completed_count)) # Elapsed episode seconds divided by at least one completion.
             energies.append(env.total_energy)
             violations.append(env.violate_count)
             completions.append(env.completed_count)
