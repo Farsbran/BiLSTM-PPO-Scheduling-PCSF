@@ -220,6 +220,7 @@ class BaselineComparisonV3:
             'std_energy': np.std(energies),
             'mean_violations': np.mean(violations),
             'std_violations': np.std(violations),
+            # Count episodes that completed no tasks.
             'episodes_without_completions': completions.count(0),
             'mean_completed': np.mean(completions),
             'std_completed': np.std(completions),
