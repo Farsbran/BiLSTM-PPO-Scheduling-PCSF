@@ -178,6 +178,7 @@ class BaselineComparisonV3:
             if self.evaluation_seed is None:
                 state, info = env.reset()
             else:
+                # Reuse the same seed sequence across evaluated agents.
                 state, info = env.reset(seed=self.evaluation_seed + ep)
             terminated = False
             truncated = False
