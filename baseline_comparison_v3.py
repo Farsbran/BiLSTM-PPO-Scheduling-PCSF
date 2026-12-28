@@ -185,8 +185,7 @@ class BaselineComparisonV3:
             ep_reward = 0
             
             while not (terminated or truncated):
-                # 预测动作
-                # 注意: PPO agent有predict方法，其他也有相应的predict方法
+                # Use predict when available, with select_action for older agents.
                 if hasattr(agent, 'predict'):
                     action = agent.predict(state, deterministic=True)
                 else:
