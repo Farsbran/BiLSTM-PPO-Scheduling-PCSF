@@ -194,7 +194,7 @@ class BaselineComparisonV3:
                 state, reward, terminated, truncated, info = env.step(action)
                 ep_reward += reward
                 
-                # 统计动作
+                # Count absent or unrecognized action labels as UNKNOWN.
                 atype = info.get('action_type', 'UNKNOWN')
                 if atype not in action_stats: atype = 'UNKNOWN'
                 action_stats[atype] += 1
