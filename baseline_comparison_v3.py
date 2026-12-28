@@ -164,7 +164,7 @@ class BaselineComparisonV3:
         self.run_group2_baselines(n_episodes, ppo_timesteps)
         
     def _evaluate_agent(self, agent, env, n_episodes: int) -> Dict:
-        """评估代理"""
+        """Aggregate scheduling metrics and action counts across episodes."""
         if n_episodes < 1:
             raise ValueError("n_episodes must be at least 1")
         rewards = []
