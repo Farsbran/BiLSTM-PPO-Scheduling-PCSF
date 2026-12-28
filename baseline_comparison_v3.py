@@ -228,6 +228,7 @@ class BaselineComparisonV3:
         }
 
     def _save_results(self, results_dict, prefix):
+        """Export nested JSON and one CSV row per agent."""
         # Save JSON
         json_path = os.path.join(self.result_dir, f'{prefix}.json')
         # Convert numpy types
