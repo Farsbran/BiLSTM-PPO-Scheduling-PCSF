@@ -24,6 +24,8 @@ python -X utf8 VMD-CNN-Attention-Bi-LSTM_train.py --epochs 1
 
 调度环境和策略实现分别见 [scheduling_env_v3.py](scheduling_env_v3.py) 和 [scheduler_agent_v3.py](scheduler_agent_v3.py)。
 
+调度环境在任务完成时根据完成时间与截止时间之比计算延迟奖励，并扣除按任务能耗归一化的能耗惩罚。超时会额外增加惩罚；迁移和无效动作也会产生即时负奖励。每步返回的奖励可能同时包含动作代价与任务完成奖励。
+
 ```sh
 python -X utf8 baseline_comparison_v3.py --experiment prediction
 python -X utf8 baseline_comparison_v3.py --experiment scheduling
