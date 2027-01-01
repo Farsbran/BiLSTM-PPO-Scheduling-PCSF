@@ -23,6 +23,7 @@ python -X utf8 VMD-CNN-Attention-Bi-LSTM_train.py --epochs 1
 环境观测是长度为 25 的 `float32` 向量，依次包含节点容量、负载、队列计数、待处理任务属性、负载预测、空闲时间近似值、负载均衡度、完成比例和回合时间进度。
 创建调度环境时可通过 `use_predictor=False` 关闭负载预测。启用预测时，可用 `predictor_model_path` 和 `predictor_scaler_path` 指定模型与归一化器路径；默认路径加载失败时环境会关闭预测模块。
 调用 `reset(seed=..., options=...)` 可设置回合随机种子，并通过 `options["history_data"]` 提供预测器预热负载历史。
+调度环境的 `max_steps` 默认取 `Config.MAX_TIME_HORIZON`，且必须至少为 1。达到步数上限时，`step` 将回合标记为 terminated。
 
 ## 对比实验
 
