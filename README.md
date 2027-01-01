@@ -25,6 +25,7 @@ python -X utf8 VMD-CNN-Attention-Bi-LSTM_train.py --epochs 1
 调用 `reset(seed=..., options=...)` 可设置回合随机种子，并通过 `options["history_data"]` 提供预测器预热负载历史。
 调度环境的 `max_steps` 默认取 `Config.MAX_TIME_HORIZON`，且必须至少为 1。达到步数上限时，`step` 将回合标记为 terminated。
 每步结束后，若没有待处理任务且活跃任务数低于上限，环境会以 0.6 的概率生成一个新任务。等待动作将待处理任务放入有界等待队列，队列容量由 `Config.MAX_QUEUE_LENGTH` 决定。
+迁移动作最多选择迁移次数少于 2 的活跃任务。卸载优先从负载较高的非目标节点选择剩余工作量最大的任务；重载只考虑节点 1、2、3 上进度超过 70% 的任务。
 
 ## 对比实验
 
