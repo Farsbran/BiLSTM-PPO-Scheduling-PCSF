@@ -16,6 +16,17 @@ python -X utf8 VMD-CNN-Attention-Bi-LSTM_train.py --epochs 1
 
 使用自有数据时，通过 `--data` 指定 CSV。数据需要包含用于排序的 `time_window` 列及数值型 `normalized_workload` 列。默认 VMD 配置需要至少 500 个训练数据点作为缓冲，并需要足够的测试数据点生成预测序列。
 
+## 调度环境
+
+调度环境的观测、动作和回合行为如下。
+调度环境使用 13 个离散动作：0–3 将待处理或排队任务分配到对应节点，4–7 请求向对应节点迁移任务，8–11 请求重载到对应节点，12 表示等待。
+环境观测是长度为 25 的 `float32` 向量，依次包含节点容量、负载、队列计数、待处理任务属性、负载预测、空闲时间近似值、负载均衡度、完成比例和回合时间进度。
+创建调度环境时可通过 `use_predictor=False` 关闭负载预测。启用预测时，可用 `predictor_model_path` 和 `predictor_scaler_path` 指定模型与归一化器路径；默认路径加载失败时环境会关闭预测模块。
+调用 `reset(seed=..., options=...)` 可设置回合随机种子，并通过 `options["history_data"]` 提供预测器预热负载历史。
+调度环境的 `max_steps` 默认取 `Config.MAX_TIME_HORIZON`，且必须至少为 1。达到步数上限时，`step` 将回合标记为 terminated。
+每步结束后，若没有待处理任务且活跃任务数低于上限，环境会以 0.6 的概率生成一个新任务。等待动作将待处理任务放入有界等待队列，队列容量由 `Config.MAX_QUEUE_LENGTH` 决定。
+迁移动作最多选择迁移次数少于 2 的活跃任务。卸载优先从负载较高的非目标节点选择剩余工作量最大的任务；重载只考虑节点 1、2、3 上进度超过 70% 的任务。
+
 ## 对比实验
 
 预测和调度对比均通过 [baseline_comparison_v3.py](baseline_comparison_v3.py) 运行。
