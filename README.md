@@ -16,6 +16,11 @@ python -X utf8 VMD-CNN-Attention-Bi-LSTM_train.py --epochs 1
 
 使用自有数据时，通过 `--data` 指定 CSV。数据需要包含用于排序的 `time_window` 列及数值型 `normalized_workload` 列。默认 VMD 配置需要至少 500 个训练数据点作为缓冲，并需要足够的测试数据点生成预测序列。
 
+## 调度环境
+
+调度环境的观测、动作和回合行为如下。
+调度环境使用 13 个离散动作：0–3 将待处理或排队任务分配到对应节点，4–7 请求向对应节点迁移任务，8–11 请求重载到对应节点，12 表示等待。
+
 ## 对比实验
 
 预测和调度对比均通过 [baseline_comparison_v3.py](baseline_comparison_v3.py) 运行。
